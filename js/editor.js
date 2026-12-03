@@ -1,6 +1,6 @@
 import {S,pg,esc,grad,okimg,root} from './core.js';
 import {ui} from './state.js';
-import {nb} from './blocks.js';
+import {nb,sized} from './blocks.js';
 import {rte,tbar,md} from './richtext.js';
 import {themeFor} from './themes.js';
 import {pnEd} from './home.js';
@@ -24,7 +24,7 @@ return '<details class="props ui" data-keep="props"'+(ui.props?' open':'')+'><su
 function blockV(b,i){const ti=(f,v,ph,c)=>'<input class="bare '+(c||'')+'" data-bi="'+i+'" data-bf="'+f+'" value="'+esc(v||'')+'" placeholder="'+ph+'">';
 if(b.t==='md')return rte(i,'x',b.xH);
 if(b.t==='h')return ti('x',b.x,'Título',b.l=='2'?'eh2':'eh1');
-if(b.t==='img')return okimg(b.x)?'<figure class="fg"><img src="'+esc(b.x)+'" alt=""><button class="swap ui" data-ed="swap" data-i="'+i+'">Trocar imagem</button></figure>'+ti('y',b.y,'Escreva uma legenda…','cap')
+if(b.t==='img')return okimg(b.x)?'<figure class="fg'+sized(b)+'"><img src="'+esc(b.x)+'" alt=""><button class="swap ui" data-ed="swap" data-i="'+i+'">Trocar imagem</button><label class="size ui">Tamanho<input type="range" min="10" max="100" step="5" value="'+(+b.w||100)+'" data-bi="'+i+'" data-bf="w"><output>'+(+b.w||100)+'%</output></label></figure>'+ti('y',b.y,'Escreva uma legenda…','cap')
 :'<div class="drop ui"><label class="file">Enviar imagem<input type="file" accept="image/*" data-up="'+i+'"></label>'+ti('x',b.x,'ou cole um endereço (imgs/... ou https://...)')+'</div>';
 if(b.t==='call')return '<div class="cal cv'+esc(b.v||'0')+'">'+rte(i,'x',b.xH)+'</div>';
 if(b.t==='tog')return '<div class="etog">'+ti('x',b.x,'Título do recolhível','sum')+rte(i,'y',b.yH)+'</div>';
@@ -94,6 +94,8 @@ while(n&&n!==r&&!(n.nodeType===1&&/^(P|DIV|LI|H2|H3)$/.test(n.tagName)))n=n.pare
 const line=n&&n!==r?n:r;if(line.textContent.trim())return;
 e.preventDefault();addMenu(line,i,b.t==='md'&&!r.textContent.trim())}
 else if(b.t==='h'&&!e.target.value){e.preventDefault();addMenu(e.target,i,true)}});
+
+root.addEventListener('input',e=>{if(e.target.type!=='range'||e.target.dataset.bf!=='w')return;const f=e.target.closest('figure'),v=e.target.value;f.classList.toggle('sized',v<100);f.style.width=v<100?v+'%':'';e.target.nextElementSibling.textContent=v+'%'});
 
 root.addEventListener('change',e=>{if(!ui.D)return;
 const al=e.target.dataset.allow;
