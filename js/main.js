@@ -4,6 +4,7 @@ import {ui} from './state.js';
 import {loadMe,load,missing,up,register,place,drop} from './data.js';
 import {flush,unsaved,pending} from './autosave.js';
 import {closeMenu} from './editor.js';
+import './picker.js';
 import {setDoc,doc,updateDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import {render,say} from './views.js';
 import {cd} from './blocks.js';

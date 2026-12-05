@@ -4,9 +4,10 @@ import {nb,sized} from './blocks.js';
 import {rte,tbar,md} from './richtext.js';
 import {themeFor} from './themes.js';
 import {pnEd} from './home.js';
+import {pyramidEd} from './pyramid.js';
 import {render} from './views.js';
 
-const MENU=[['Texto','¶','md'],['Título grande','H1','h',{l:'1'}],['Título médio','H2','h',{l:'2'}],['Imagem','▣','img'],['Destaque','❝','call'],['Recolhível','▸','tog'],['Colunas','▥','cols'],['Divisor','—','div']];
+const MENU=[['Texto','¶','md'],['Título grande','H1','h',{l:'1'}],['Título médio','H2','h',{l:'2'}],['Imagem','▣','img'],['Destaque','❝','call'],['Recolhível','▸','tog'],['Colunas','▥','cols'],['Pirâmide de investigação','△','pir'],['Divisor','—','div']];
 const TURN=['md','h','call','tog'];
 const opts=(list,v)=>list.map(o=>'<option value="'+esc(o[0])+'"'+(String(v||'')===o[0]?' selected':'')+'>'+esc(o[1])+'</option>').join('');
 
@@ -15,7 +16,7 @@ const row=(n,c)=>'<div class="pr"><span>'+n+'</span><div>'+c+'</div></div>';
 let h=row('Quem vê','<select data-f="vis">'+opts([['public','Todos'],['players','Jogadores logados'],['restrict','Só os escolhidos']],d.vis)+'</select>');
 if(d.vis==='restrict'){const l=ui.acc.filter(a=>a.role==='player');h+=row('Pessoas',l.length?'<div class="chips">'+l.map(a=>'<label><input type="checkbox" data-allow="'+esc(a.id)+'"'+((d.allow||[]).includes(a.id)?' checked':'')+'>'+esc(a.username)+'</label>').join('')+'</div>':'<em>Nenhum jogador cadastrado</em>')}
 h+=row('Descrição','<input data-f="d" value="'+esc(d.d||'')+'" placeholder="Vazio">');
-h+=row('Imagem do card','<input data-f="img" value="'+esc(d.img||'')+'" placeholder="imgs/... ou https://..."><label class="file">Enviar<input type="file" id="cimg" accept="image/*"></label>');
+h+=row('Imagem do card','<input data-f="img" value="'+esc(d.img||'')+'" placeholder="imgs/... ou https://..."><label class="file">Enviar<input type="file" id="cimg" accept="image/*"></label><button data-pick="card">Escolher</button>');
 h+=row('Tipo dos cards filhos','<select data-f="ck">'+opts([['','Normal'],['hero','Heróis'],['npc','NPCs'],['lore','Lore']],d.ck)+'</select>');
 h+=row('Cores da capa','<input type="color" data-f="c1" value="'+esc(cc[0])+'"><input type="color" data-f="c2" value="'+esc(cc[1]||cc[0])+'">');
 if(p.id!=='home')h+=row('Página','<button data-act="pmv" data-d="-1">Mover para cima</button><button data-act="pmv" data-d="1">Mover para baixo</button><button class="danger" data-act="del">Excluir página</button>');
@@ -24,11 +25,12 @@ return '<details class="props ui" data-keep="props"'+(ui.props?' open':'')+'><su
 function blockV(b,i){const ti=(f,v,ph,c)=>'<input class="bare '+(c||'')+'" data-bi="'+i+'" data-bf="'+f+'" value="'+esc(v||'')+'" placeholder="'+ph+'">';
 if(b.t==='md')return rte(i,'x',b.xH);
 if(b.t==='h')return ti('x',b.x,'Título',b.l=='2'?'eh2':'eh1');
-if(b.t==='img')return okimg(b.x)?'<figure class="fg'+sized(b)+'"><img src="'+esc(b.x)+'" alt=""><button class="swap ui" data-ed="swap" data-i="'+i+'">Trocar imagem</button><label class="size ui">Tamanho<input type="range" min="10" max="100" step="5" value="'+(+b.w||100)+'" data-bi="'+i+'" data-bf="w"><output>'+(+b.w||100)+'%</output></label></figure>'+ti('y',b.y,'Escreva uma legenda…','cap')
-:'<div class="drop ui"><label class="file">Enviar imagem<input type="file" accept="image/*" data-up="'+i+'"></label>'+ti('x',b.x,'ou cole um endereço (imgs/... ou https://...)')+'</div>';
+if(b.t==='img')return okimg(b.x)?'<figure class="fg'+sized(b)+'"><img src="'+esc(b.x)+'" alt=""><button class="swap ui" data-ed="swap" data-i="'+i+'">Remover imagem</button><button class="swap other ui" data-pick="bl:'+i+'">Trocar imagem</button><label class="size ui">Tamanho<input type="range" min="10" max="100" step="5" value="'+(+b.w||100)+'" data-bi="'+i+'" data-bf="w"><output>'+(+b.w||100)+'%</output></label></figure>'+ti('y',b.y,'Escreva uma legenda…','cap')
+:'<div class="drop ui"><label class="file">Enviar imagem<input type="file" accept="image/*" data-up="'+i+'"></label><button data-pick="bl:'+i+'">Escolher já enviada</button>'+ti('x',b.x,'ou cole um endereço (imgs/... ou https://...)')+'</div>';
 if(b.t==='call')return '<div class="cal cv'+esc(b.v||'0')+'">'+rte(i,'x',b.xH)+'</div>';
 if(b.t==='tog')return '<div class="etog">'+ti('x',b.x,'Título do recolhível','sum')+rte(i,'y',b.yH)+'</div>';
 if(b.t==='cols')return '<div class="cl">'+(b.cH||[]).map((c,j)=>rte(i,'c',c,j)).join('')+'</div>';
+if(b.t==='pir')return pyramidEd(b,i);
 return '<hr>'}
 
 function editV(p){const d=ui.D,tr=themeFor(p),home=p.id==='home';
