@@ -18,9 +18,11 @@ if(ui.tab==='git'){const g=JSON.parse(localStorage.getItem('gh')||'{}');return h
 h+='<p class="hint">Esqueceu a senha de um jogador? Apague o usuário em Authentication no console do Firebase e crie de novo aqui. As anotações ficam, mas páginas restritas precisam ser liberadas outra vez. Qualquer pessoa pode se cadastrar com um nome livre, então recrie logo em seguida.</p>';
 h+=ui.acc.map(a=>'<div class="box"><b>'+esc(a.username)+'</b> <span class="hint">'+esc(a.role)+'</span>'+(a.role==='mod'?'':' <button data-act="accrole" data-id="'+a.id+'" data-r="'+(a.role==='blocked'?'player">Restaurar acesso':'blocked">Remover acesso')+'</button>')+'</div>').join('');
 return h+'<div class="box"><h3>Novo jogador</h3><div class="row"><input id="nu" placeholder="Nome de usuário" autocapitalize="none"><input id="npw" type="password" placeholder="Senha (mín. 6)"><button data-act="mk">Criar</button></div></div>'}
+function boxed(p){const groups=[];p.bl.forEach(b=>{const free=b.t==='pir',last=groups[groups.length-1];if(!free&&last&&!last.free)last.bl.push(b);else groups.push({free,bl:[b]})});
+return groups.map(g=>g.free?blV(g):'<div class="box">'+blV(g)+'</div>').join('')}
 function pageV(p){if(ui.edit&&ui.D&&ui.D.id===p.id)return editV(p);if(p.id==='home')return homeV(p);const kids=S.pages.filter(x=>x.p===p.id);
 const tr=themeFor(p);let h=(tr.nocover?'':'<div class="cover" style="background:'+grad(tr.cv||p.c)+'"></div>')+'<div class="pg'+(tr.nocover?' nc':'')+'">';
-h+='<h1>'+esc(p.t)+'</h1>'+(okimg(p.img)?'<img src="'+esc(p.img)+'" alt="" class="pic">':'')+'<div class="box">'+(Array.isArray(p.bl)?blV(p):md(p.b||''))+'</div>';
+h+='<h1>'+esc(p.t)+'</h1>'+(okimg(p.img)?'<img src="'+esc(p.img)+'" alt="" class="pic">':'')+(Array.isArray(p.bl)?boxed(p):'<div class="box">'+md(p.b||'')+'</div>');
 if(kids.length)h+=(p.ck||kids.some(x=>x.k||x.img))?'<div class="cards">'+kids.map(x=>'<a class="cd" href="#'+x.id+'"><div class="ci" style="'+esc(bgs(x))+'"></div><b>'+esc(x.t)+(KT[x.k]?'<i class="tag">'+KT[x.k]+'</i>':'')+'</b>'+(x.d?'<span>'+esc(x.d)+'</span>':'')+'</a>').join('')+'</div>':'<div class="subs">'+kids.map(x=>'<a href="#'+x.id+'">'+esc(x.t)+'</a>').join('')+'</div>';
 return h+'</div>'}
 function render(){ui.ae=null;ui.sv=null;ui.arm='';if(ui.cur==='conta'&&!ui.me)ui.cur='entrar';if(ui.cur==='entrar'&&ui.me)ui.cur='conta';
