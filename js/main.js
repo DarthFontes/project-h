@@ -1,6 +1,7 @@
 import {onAuthStateChanged,signInWithEmailAndPassword,signOut,reauthenticateWithCredential,EmailAuthProvider,updatePassword,getAuth,createUserWithEmailAndPassword} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
 import {auth,S,isMod,pg,db,root,grad,sibs,mail,V,isDesc} from './core.js';
-import {ui} from './state.js';
+import {ui,blk} from './state.js';
+import './lightbox.js';
 import {loadMe,load,missing,up,register,place,drop} from './data.js';
 import {flush,unsaved,pending} from './autosave.js';
 import {closeMenu} from './editor.js';
@@ -24,12 +25,12 @@ addEventListener('beforeunload',e=>{flush();if(unsaved()||ui.draft!==null)e.prev
 root.addEventListener('input',e=>{if(e.target.id==='nt'){ui.draft=e.target.value;return}const rt=e.target.closest&&e.target.closest('.rte');if(rt){syncRte(rt);return}
 const pi=e.target.dataset.pi;if(pi!==undefined&&ui.D){const x=ui.D.pn[+pi],f=e.target.dataset.pf,j=e.target.dataset.bj;
 if(j!==undefined)x.bt[+j][f]=e.target.value;else if(f==='c1'||f==='c2'){const a=(x.c||'#1b5fd6,#6dd5fa').split(',');a[f==='c1'?0:1]=e.target.value;x.c=a.join(',')}else x[f]=e.target.value;return}
-const bi=e.target.dataset.bi;if(bi!==undefined&&ui.D){const b=ui.D.bl[+bi],c=e.target.dataset.ci;if(c!==undefined)b.c[+c]=e.target.value;else b[e.target.dataset.bf]=e.target.value;return}
+const bi=e.target.dataset.bi;if(bi!==undefined&&ui.D){const b=blk(bi),c=e.target.dataset.ci;if(c!==undefined)b.c[+c]=e.target.value;else b[e.target.dataset.bf]=e.target.value;return}
 const k=e.target.dataset.th;if(k&&ui.D){ui.D.th=ui.D.th||{};const v=e.target.type==='checkbox'?e.target.checked:e.target.value;if(v===''||(v===false&&k!=='dots'))delete ui.D.th[k];else ui.D.th[k]=v;applyTheme(themeFor(pg(ui.cur)));return}
 const f=e.target.dataset.f;if(!f||!ui.D)return;
 if(f==='c1'||f==='c2'){const a=(ui.D.c||'#333,#555').split(',');a[f==='c1'?0:1]=e.target.value;ui.D.c=a.join(',');root.querySelector('.cover').style.background=grad(ui.D.c)}
 else ui.D[f]=e.target.value});
-root.addEventListener('change',async e=>{const pu=e.target.dataset.pup,ub=e.target.dataset.up,ci=e.target.id==='cimg',bi=e.target.id==='bimg';const T=ui.D,B=T&&ub!==undefined?T.bl[+ub]:null,N=T&&pu!==undefined?T.pn[+pu]:null;if((!ci&&!bi&&ub===undefined&&pu===undefined)||!e.target.files[0]||!ui.D)return;say('Enviando imagem…');
+root.addEventListener('change',async e=>{const pu=e.target.dataset.pup,ub=e.target.dataset.up,ci=e.target.id==='cimg',bi=e.target.id==='bimg';const T=ui.D,B=T&&ub!==undefined?blk(ub):null,N=T&&pu!==undefined?T.pn[+pu]:null;if((!ci&&!bi&&ub===undefined&&pu===undefined)||!e.target.files[0]||!ui.D)return;say('Enviando imagem…');
 try{const n=await up(e.target.files[0]);if(T!==ui.D){say('A página mudou durante o envio; a imagem não foi aplicada.');return}if(N)N.img=n;else if(B)B.x=n;else if(bi){ui.D.th=ui.D.th||{};ui.D.th.bi=n}else if(ci)ui.D.img=n;say('Imagem enviada. No site ela aparece em cerca de 1 minuto.')}catch(x){say(x===1?'Formato não suportado. Use PNG, JPG, WEBP ou GIF.':x===2?'Imagem grande demais (máximo 20 MB).':'Falha no envio. Configure o GitHub em Conta > Imagens.')}});
 root.addEventListener('click',async e=>{const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;
 try{

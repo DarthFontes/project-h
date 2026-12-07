@@ -1,5 +1,5 @@
 import {S,pg,root,esc,okimg} from './core.js';
-import {ui} from './state.js';
+import {ui,blk} from './state.js';
 import {render} from './views.js';
 
 const MARKS=[['','Sem marcação'],['alvo','Alvo'],['preso','Preso'],['morto','Morto'],['sumido','Desaparecido']];
@@ -19,9 +19,9 @@ return '<div class="plv"><div class="plh ui"><input '+at('n')+' value="'+esc(lev
 +(level.items||[]).map((c,j)=>'<div class="pc"><button class="ph" data-pick="py:'+i+':'+l+':'+j+'" title="Escolher imagem">'+photo(c)+'</button><div class="ui"><input '+at('n',j)+' value="'+esc(c.n||'')+'" placeholder="Nome"><input '+at('d',j)+' value="'+esc(c.d||'')+'" placeholder="Função, pista...">'+sel(MARKS,c.m,at('m',j))+sel(pages,c.l,at('l',j))+'<button data-pir="delcard" data-i="'+i+'" data-l="'+l+'" data-c="'+j+'">Remover</button></div></div>').join('')+'</div></div>'}).join('')
 +'<button class="ui" data-pir="level" data-i="'+i+'">+ nível</button></div>'}
 
-root.addEventListener('input',e=>{const d=e.target.dataset;if(d.py===undefined||!ui.D)return;const level=ui.D.bl[+d.py].lv[+d.l];
+root.addEventListener('input',e=>{const d=e.target.dataset;if(d.py===undefined||!ui.D)return;const level=blk(d.py).lv[+d.l];
 (d.c===undefined?level:level.items[+d.c])[d.k]=e.target.value});
-root.addEventListener('click',e=>{const a=e.target.closest('[data-pir]');if(!a||!ui.D)return;const d=a.dataset,lv=ui.D.bl[+d.i].lv,k=d.pir;
+root.addEventListener('click',e=>{const a=e.target.closest('[data-pir]');if(!a||!ui.D)return;const d=a.dataset,lv=blk(d.i).lv,k=d.pir;
 if(k==='level')lv.push({n:'',items:[newCard()]});
 else if(k==='card')lv[+d.l].items.push(newCard());
 else if(k==='dellv'){if(lv[+d.l].items.some(c=>c.n||c.img||c.d)&&!confirm('Excluir este nível e as pessoas dele?'))return;lv.splice(+d.l,1)}

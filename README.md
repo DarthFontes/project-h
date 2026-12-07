@@ -1,25 +1,83 @@
-# Wiki da mesa (GitHub Pages + Firebase)
+# Project H.E.R.O. — wiki da mesa
 
-## 1. Firebase (plano grátis Spark)
-1. Em console.firebase.google.com crie um projeto e adicione um **app Web**. Copie a configuração para `config.js`.
-2. **Authentication > Método de login**: ative **E-mail/senha**. (Os jogadores entram com nome de usuário; o site usa `usuario@mesa.local` por baixo.)
-3. **Firestore Database**: crie o banco e, em **Regras**, cole o conteúdo de `firestore.rules` e publique.
-4. **Seu usuário moderador** (uma vez só, à mão):
-   - Authentication > Usuários > Adicionar: e-mail `seunome@mesa.local` (minúsculas) e uma senha forte. Copie o **UID**.
-   - Firestore > Iniciar coleção `accounts` > ID do documento = o UID > campos `username` (texto: `seunome`) e `role` (texto: `mod`).
+Um site para a mesa de RPG **Project H.E.R.O.**: reúne a sinopse da campanha, heróis, NPCs, lore e o registro das sessões num só lugar. O moderador escreve e organiza as páginas, e cada jogador entra com a própria conta para ler o que foi liberado para ele e guardar suas anotações.
 
-## 2. GitHub Pages
-1. Crie um repositório e envie todos estes arquivos (incluindo a pasta `imgs`).
-2. Settings > Pages > Deploy from a branch > `main` / root. O endereço aparece ali.
+## Por que existe
 
-## 3. Uso
-- Entre pelo botão no canto superior direito. Como moderador: **Editar** em cada página. A edição é no próprio texto: `/` numa linha vazia (ou o botão +) insere blocos, ⠿ move ou transforma, selecionar texto abre a formatação. Salva sozinho e vale na hora para os jogadores. **Aparência** muda o tema e **Conta > Jogadores** para criar contas ou remover acesso.
-- **Cadastro é aberto**: qualquer visitante pode criar uma conta de jogador e ver as páginas marcadas como "Jogadores logados". Para segredo, use "Só os listados".
-- **Imagens**: em Conta > Imagens informe `usuario/repositorio` e um token do GitHub com acesso só a este repositório (Contents: leitura e escrita). O token fica só no seu aparelho. O site reduz fotos com mais de 2000 px ou 2 MB (exceto GIF), envia para `imgs/` e ela aparece após o GitHub Pages republicar (cerca de 1 minuto).
-- Repositório público = imagens públicas. Não coloque segredo em imagem.
-- Jogadores trocam nome de exibição, senha e anotações sozinhos. Se alguém esquecer a senha: apague o usuário em Authentication e recrie logo na aba Jogadores (o nome fica livre para cadastro enquanto isso).
+Fiz este projeto como um desafio pessoal: construir do zero uma wiki completa, com editor no estilo Notion, contas e permissões, sem framework nem etapa de build, só HTML, CSS e JavaScript puro. Ela roda de graça no GitHub Pages, e o Firebase guarda os dados.
 
-## 4. Arquivos
-- `index.html`: casca da página. `css/style.css`: aparência.
-- `js/`: código, a partir de `js/main.js`.
-- Ao mudar `firestore.rules`, publique de novo no console do Firebase.
+## O que dá para fazer
+
+**Páginas e edição**
+- Páginas e subpáginas em árvore, reorganizadas arrastando no menu lateral.
+- Edição direto na página: `/` numa linha vazia (ou o botão **+**) insere um bloco, a alça **⠿** arrasta, transforma, duplica ou exclui, e selecionar um texto abre a barra de formatação.
+- Blocos: texto, títulos, imagem, destaque, recolhível, colunas, divisor e **pirâmide de investigação**.
+- O recolhível guarda outros blocos dentro dele, como imagens ou outra pirâmide.
+- Salva sozinho enquanto você escreve.
+
+**Imagens**
+- Envio direto pelo site para a pasta `imgs/` do repositório, ou escolha de uma imagem já enviada.
+- Tamanho ajustável em cada bloco de imagem.
+- Quem está lendo pode clicar numa imagem para vê-la ampliada.
+
+**Pirâmide de investigação**
+- Organograma em níveis, no estilo de quadro de investigação sobre cartéis e máfias.
+- Cada pessoa tem foto, nome, pista, marcação (Alvo, Preso, Morto ou Desaparecido) e um link opcional para a página dela.
+
+**Aparência**
+- Mais de 20 temas, entre eles HQ, mangá, noir, vitral de igreja, quadro de investigação, dossiê confidencial, cyberpunk e terminal retrô.
+- Cores, fontes, largura e imagem de fundo por página, com opção de valer também para as subpáginas.
+- Página inicial em painéis de quadrinho, configurável.
+
+**Contas e permissões**
+- Cada página pode ser vista por todos, só por jogadores logados ou só pelos jogadores escolhidos.
+- O cadastro é aberto. O moderador também cria contas e pode remover ou restaurar o acesso de alguém.
+- Cada jogador tem nome de exibição, senha e anotações próprias.
+
+## Como montar o seu
+
+### 1. Firebase (plano grátis Spark)
+1. Em console.firebase.google.com, crie um projeto e adicione um **app Web**. Copie a configuração para `config.js`.
+2. Em **Authentication > Método de login**, ative **E-mail/senha**. Os jogadores entram com um nome de usuário, que o site transforma em `usuario@mesa.local` por baixo.
+3. Em **Firestore Database**, crie o banco. Depois, em **Regras**, cole o conteúdo de `firestore.rules` e publique.
+4. Crie o **seu usuário moderador**, uma vez só, à mão:
+   - Em Authentication > Usuários > Adicionar, use o e-mail `seunome@mesa.local` (em minúsculas) e uma senha forte. Copie o **UID**.
+   - Em Firestore > Iniciar coleção, crie a coleção `accounts`. Use o UID como ID do documento e adicione os campos `username` (texto: `seunome`) e `role` (texto: `mod`).
+
+### 2. GitHub Pages
+1. Envie todos os arquivos para um repositório, incluindo as pastas `css`, `js` e `imgs`.
+2. Em Settings > Pages, escolha **Deploy from a branch** > `main` / root. O endereço do site aparece ali.
+
+### 3. Envio de imagens
+Em **Conta > Imagens**, informe `usuario/repositorio` e um token do GitHub com acesso só a este repositório (permissão Contents: leitura e escrita). O token fica guardado só no seu aparelho. O site reduz fotos com mais de 2000 px ou 2 MB (exceto GIF), e a imagem aparece depois que o GitHub Pages republica, em cerca de 1 minuto.
+
+## Cuidados
+
+- **O que você digita fica visível na hora** para quem pode ver a página. Para preparar algo em segredo, deixe a página em "Só os escolhidos" sem marcar ninguém.
+- **Repositório público, imagens públicas.** Não coloque segredos em imagens.
+- **Cadastro aberto:** qualquer visitante pode criar conta e ver as páginas de "Jogadores logados". Bloquear uma conta não impede a pessoa de criar outra com outro nome.
+- **Jogador que esqueceu a senha:** apague o usuário em Authentication e recrie logo em seguida na aba Jogadores, porque o nome fica livre para cadastro nesse intervalo.
+- Sempre que mudar `firestore.rules`, publique as regras de novo no console do Firebase.
+
+## Estrutura
+
+| Arquivo | O que faz |
+|---|---|
+| `index.html` | Casca da página |
+| `config.js` | Configuração do Firebase |
+| `firestore.rules` | Quem pode ler e escrever cada dado |
+| `css/style.css` | Visual e temas |
+| `js/main.js` | Ponto de entrada: navegação, login e ações |
+| `js/views.js` | Montagem das telas |
+| `js/editor.js` | Editor de blocos |
+| `js/blocks.js` | Exibição dos blocos |
+| `js/richtext.js` | Formatação de texto e limpeza de HTML |
+| `js/pyramid.js` | Pirâmide de investigação |
+| `js/picker.js` | Escolha de imagens do repositório |
+| `js/lightbox.js` | Imagem ampliada ao clicar |
+| `js/themes.js` | Temas e painel de aparência |
+| `js/home.js` | Painéis da página inicial |
+| `js/data.js` | Leitura e escrita no Firebase e no GitHub |
+| `js/autosave.js` | Salvamento automático |
+| `js/state.js` | Estado da interface |
+| `js/core.js` | Conexão com o Firebase e utilitários |

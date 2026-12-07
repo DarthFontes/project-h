@@ -1,5 +1,5 @@
 import {root,okimg} from './core.js';
-import {ui} from './state.js';
+import {ui,blk} from './state.js';
 import {up} from './data.js';
 import {render} from './views.js';
 
@@ -14,9 +14,9 @@ if(!r.ok)throw new Error('O GitHub não respondeu (erro '+r.status+'). Confira o
 return (await r.json()).filter(f=>f.type==='file'&&/\.(png|jpe?g|webp|gif)$/i.test(f.name)&&okimg('imgs/'+f.name)).sort((a,b)=>b.name.localeCompare(a.name))}
 
 function setter(key){const D=ui.D,[kind,i,l,c]=key.split(':');
-if(kind==='bl'){const b=D.bl[+i];return v=>{b.x=v}}
+if(kind==='bl'){const b=blk(i);return v=>{b.x=v}}
 if(kind==='pn'){const p=D.pn[+i];return v=>{p.img=v}}
-if(kind==='py'){const card=D.bl[+i].lv[+l].items[+c];return v=>{card.img=v}}
+if(kind==='py'){const card=blk(i).lv[+l].items[+c];return v=>{card.img=v}}
 if(kind==='bg')return v=>{D.th=D.th||{};D.th.bi=v};
 return v=>{D.img=v}}
 
