@@ -2,7 +2,7 @@ import {onAuthStateChanged,signInWithEmailAndPassword,signOut,reauthenticateWith
 import {auth,S,isMod,pg,db,root,grad,sibs,mail,V,isDesc} from './core.js';
 import {ui,blk} from './state.js';
 import './lightbox.js';
-import {loadMe,load,missing,up,register,place,drop} from './data.js';
+import {loadMe,load,missing,up,register,place,drop,removeProfile} from './data.js';
 import {flush,unsaved,pending} from './autosave.js';
 import {closeMenu} from './editor.js';
 import './picker.js';
@@ -40,6 +40,7 @@ await Promise.all(R.map((r,i)=>setDoc(doc(db,'pages',r[0]),{t:r[1],b:'',p:'home'
 else if(k==='draw'){ui.dr=!ui.dr;render()}
 else if(k==='rmode'){ui.rm=!ui.rm;render()}
 else if(k==='reg')await register();
+else if(k==='accdel'){const id=a.dataset.id;if(ui.arm!=='acc:'+id){ui.arm='acc:'+id;a.textContent='Confirmar? Não dá para desfazer';return}ui.arm='';a.disabled=true;await removeProfile(id);say('Perfil excluído')}
 else if(k==='accrole'){const r=a.dataset.r;await updateDoc(doc(db,'accounts',a.dataset.id),{role:r});ui.acc=ui.acc.map(x=>x.id===a.dataset.id?{...x,role:r}:x);say(r==='blocked'?'Acesso removido':'Acesso restaurado')}
 else if(k==='allp'){ui.allp=!ui.allp;localStorage.setItem('allp',ui.allp?'1':'0');render()}
 else if(k==='hpadd'){ui.D.pn.push({id:'n'+Date.now().toString(36),t:'Novo painel',l:'',u:'',d:'',w:'6',s:'a',ht:'m',c:'#1b5fd6,#6dd5fa',img:'',bt:[]});render()}

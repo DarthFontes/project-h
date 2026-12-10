@@ -1,4 +1,4 @@
-import {collection,getDocs,query,where,getDocFromServer,doc,getDoc,setDoc,deleteDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {collection,getDocs,query,where,getDocFromServer,doc,getDoc,setDoc,deleteDoc,updateDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import {db,isMod,S,auth,sibs,pg,V,mail} from './core.js';
 import {ui} from './state.js';
 import {signOut,createUserWithEmailAndPassword} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
@@ -28,4 +28,15 @@ if(blob.size>20*1024*1024)throw 2;
 const name='imgs/'+Date.now().toString(36)+'.'+ext,r=await fetch('https://api.github.com/repos/'+g.repo+'/contents/'+name,{method:'PUT',headers:{Authorization:'Bearer '+g.token,Accept:'application/vnd.github+json'},body:JSON.stringify({message:'imagem '+name,content:await b64(blob),branch:g.branch||'main'})});if(!r.ok)throw r.status;return name}
 const drop=async id=>{for(const k of S.pages.filter(x=>x.p===id))await drop(k.id);await deleteDoc(doc(db,'pages',id))};
 
-export {load,missing,loadMe,place,register,b64,up,drop};
+async function removeProfile(id){const account=ui.acc.find(a=>a.id===id);if(!account||account.role==='mod')return;
+await updateDoc(doc(db,'accounts',id),{role:'blocked',deleted:true});
+await deleteDoc(doc(db,'players',account.username));
+await deleteDoc(doc(db,'phones',id));
+const chats=await getDocs(query(collection(db,'chats'),where('members','array-contains',id)));
+for(const chat of chats.docs){const msgs=await getDocs(collection(db,'chats',chat.id,'msgs'));
+await Promise.all(msgs.docs.map(m=>deleteDoc(doc(db,'chats',chat.id,'msgs',m.id))));
+await deleteDoc(doc(db,'chats',chat.id))}
+for(const page of S.pages.filter(p=>(p.allow||[]).includes(id))){const allow=page.allow.filter(u=>u!==id);await updateDoc(doc(db,'pages',page.id),{allow});page.allow=allow}
+ui.acc=ui.acc.filter(a=>a.id!==id)}
+
+export {removeProfile,load,missing,loadMe,place,register,b64,up,drop};

@@ -31,7 +31,7 @@ Fiz este projeto como um desafio pessoal: construir do zero uma wiki completa, c
 
 **Contas e permissões**
 - Cada página pode ser vista por todos, só por jogadores logados ou só pelos jogadores escolhidos.
-- O cadastro é aberto. O moderador também cria contas e pode remover ou restaurar o acesso de alguém.
+- O cadastro é aberto. O moderador também cria contas, remove ou restaura o acesso de alguém e exclui perfis. A exclusão apaga anotações e conversas na hora; o login é apagado pela Action do chat alguns minutos depois, e só então o nome fica livre.
 - Cada jogador tem nome de exibição, senha e anotações próprias.
 
 ## Como montar o seu

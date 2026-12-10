@@ -40,6 +40,13 @@ for(const {ref,update} of done)await ref.update(update);
 for(const ref of old)await ref.delete();
 return {archived:done.length,deleted:old.length}}
 
+export async function purge({db,auth}){
+const gone=await db.collection('accounts').where('deleted','==',true).get();
+for(const account of gone.docs){
+try{await auth.deleteUser(account.id)}catch(e){if(e.code!=='auth/user-not-found')throw e}
+await account.ref.delete()}
+return gone.docs.length}
+
 export function gitPublish(dir){const git=(...args)=>execFileSync('git',['-C',dir,...args],{stdio:'pipe'}).toString();
 return count=>{git('add','chat');
 if(!git('status','--porcelain','chat').trim())return;
@@ -49,6 +56,8 @@ git('push','origin','HEAD:chat-data')}}
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
 const {initializeApp,cert}=await import('firebase-admin/app');
 const {getFirestore}=await import('firebase-admin/firestore');
+const {getAuth}=await import('firebase-admin/auth');
 initializeApp({credential:cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT))});
-const dir=process.argv[2];
-console.log(await archive({db:getFirestore(),dir,publish:gitPublish(dir)}))}
+const dir=process.argv[2],db=getFirestore();
+console.log({profilesDeleted:await purge({db,auth:getAuth()})});
+console.log(await archive({db,dir,publish:gitPublish(dir)}))}
