@@ -1,9 +1,10 @@
-import {collection,doc,query,orderBy,limit,onSnapshot,writeBatch,serverTimestamp,updateDoc,setDoc,getDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+import {collection,doc,query,orderBy,limit,onSnapshot,writeBatch,serverTimestamp,updateDoc,setDoc,getDoc,deleteDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import {db,isMod} from './core.js';
 import {ui} from './state.js';
 import {config} from './picker.js';
+import {up} from './data.js';
 
-let host=null,store=null,close=null,view={name:'list',chat:null},drawn='',live=[],older=[],months=null,historyError=false,loading=false,stopMsgs=null,session=0,marked='';
+let host=null,store=null,close=null,view={name:'list',chat:null},drawn='',live=[],older=[],months=null,historyError=false,loading=false,stopMsgs=null,session=0,marked='',persp='me',editing=null;
 
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function button(text,cls,onClick,label){const b=el('button',cls,text);b.type='button';b.onclick=onClick;if(label){b.title=label;b.setAttribute('aria-label',label)}return b}
@@ -11,6 +12,16 @@ function button(text,cls,onClick,label){const b=el('button',cls,text);b.type='bu
 function nameOf(id){if(id.startsWith('npc-'))return store.npcs[id]?.name||'NPC';
 return store.phones?.[id]?.name||ui.acc.find(a=>a.id===id)?.username||'Sem nome'}
 const otherOf=chat=>chat.data.members.find(m=>m!==chat.side)||chat.side;
+const isNpc=id=>id.startsWith('npc-');
+const inUse=chat=>Object.values(chat.data.saved||{}).some(Boolean);
+const players=()=>ui.acc.filter(a=>a.role==='player');
+const npcList=()=>Object.keys(store.npcs).sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
+
+function openedChat(){if(persp==='me')return store.chats.find(c=>c.id===view.chat);
+const c=store.all.find(c=>c.id===view.chat);if(!c||!c.data.members.includes(persp))return;
+const other=c.data.members.find(m=>m!==persp);
+const side=isNpc(persp)?persp:isNpc(other)?other:other===ui.me.uid?ui.me.uid:null;
+return {id:c.id,data:c.data,side:side||persp,readonly:!side,unread:side&&c.side===side?c.unread:0}}
 const millis=t=>t&&t.toMillis?t.toMillis():0;
 const hour=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
 const day=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
@@ -39,46 +50,98 @@ try{await setDoc(doc(db,'phones',ui.me.uid),{name},{merge:true});store.phones={.
 catch(x){error.textContent='Não foi possível salvar.';save.disabled=false}};
 body.append(form);host.append(body);input.focus()}
 
-function listScreen(){const actions=[button('✎','ph-icon ph-rename',()=>go('name'),'Mudar meu nome')];
-if(isMod())actions.unshift(button('+','ph-icon ph-new',()=>go('new'),'Nova conversa'));
-host.append(head('Mensagens',null,...actions));
-const body=el('div','ph-body ph-list');
-const chats=[...store.chats].sort((a,b)=>millis(b.data.last?.t)-millis(a.data.last?.t));
-if(!chats.length)body.append(el('p','ph-empty',isMod()?'Nenhuma conversa. Toque em + para começar uma.':'Nenhum contato ainda. O mestre precisa adicionar alguém.'));
-chats.forEach(c=>{const other=otherOf(c),last=c.data.last,row=button('','ph-row',()=>go('chat',c.id));
-const text=el('span','ph-rowtext');
-text.append(el('b','',nameOf(other)),el('span','ph-preview',last?(last.from===c.side?'Você: ':'')+(last.txt||'📷 Imagem'):'Sem mensagens'));
-const side=el('span','ph-rowside');
+function chatRow(c,viewer){const other=c.data.members.find(m=>m!==viewer)||viewer,last=c.data.last,row=button('','ph-row',()=>go('chat',c.id));
+const text=el('span','ph-rowtext'),title=el('b','',nameOf(other));
+if(persp==='me'&&isNpc(viewer))title.append(el('span','ph-tag npc','como '+nameOf(viewer)));
+else if(persp!=='me'&&!c.data.saved?.[persp]&&!isNpc(persp))title.append(el('span','ph-tag',inUse(c)?'fora da agenda':'removido'));
+text.append(title,el('span','ph-preview',last?(last.from===viewer?(persp==='me'?'Você: ':nameOf(viewer)+': '):'')+(last.txt||'📷 Imagem'):'Sem mensagens'));
+const side=el('span','ph-rowside'),unread=c.side===viewer||persp!=='me'?c.unread:0;
 if(last)side.append(el('small','',day(millis(last.t))===day(Date.now())?hour(millis(last.t)):day(millis(last.t)).slice(0,5)));
-if(c.unread)side.append(el('span','ph-count',c.unread>99?'99+':String(c.unread)));
-row.append(avatar(other),text,side);body.append(row)});
+if(unread)side.append(el('span','ph-count',unread>99?'99+':String(unread)));
+row.append(avatar(other),text,side);
+if(!isMod()||!inUse(c))return row;
+const wrap=el('div','ph-rowwrap');let armed=false;
+const remove=button('🗑','ph-icon ph-remove',async()=>{if(!armed){armed=true;remove.textContent='Remover?';return}
+const change={};c.data.members.forEach(m=>{change['saved.'+m]=false});
+try{await updateDoc(doc(db,'chats',c.id),change)}catch(x){remove.textContent='Falhou'}},'Remover contato');
+wrap.append(row,remove);return wrap}
+
+function selector(){const s=el('select','ph-persp');
+const option=(id,label)=>{const o=el('option','',label);o.value=id;s.append(o)};
+option('me','Meu celular');players().forEach(a=>option(a.id,'Celular de '+nameOf(a.id)+' ('+a.username+')'));
+npcList().forEach(id=>option(id,'NPC: '+nameOf(id)));
+s.value=persp;s.onchange=()=>{persp=s.value;go('list')};return s}
+
+function listScreen(){const actions=[button('✎','ph-icon ph-rename',()=>go('name'),'Mudar meu nome')];
+if(isMod())actions.unshift(button('+','ph-icon ph-new',()=>go('new'),'Adicionar contato'),button('🎭','ph-icon ph-npcs',()=>go('npcs'),'NPCs'));
+host.append(head('Mensagens',null,...actions));
+if(isMod()){const bar=el('div','ph-bar');bar.append(selector());host.append(bar)}
+const body=el('div','ph-body ph-list');
+const source=persp==='me'?store.chats:store.all.filter(c=>c.data.members.includes(persp));
+const chats=[...source].sort((a,b)=>millis(b.data.last?.t)-millis(a.data.last?.t));
+if(!chats.length)body.append(el('p','ph-empty',isMod()?'Nenhuma conversa aqui. Toque em + para adicionar um contato.':'Nenhum contato ainda. O mestre precisa adicionar alguém.'));
+chats.forEach(c=>body.append(chatRow(c,persp==='me'?c.side:persp)));
 host.append(body)}
 
+function npcsScreen(){host.append(head('NPCs',()=>go('list'),button('+','ph-icon ph-newnpc',()=>{editing=null;go('npc')},'Criar NPC')));
+const body=el('div','ph-body ph-list');
+if(!npcList().length)body.append(el('p','ph-empty','Nenhum NPC ainda. Toque em + para criar.'));
+npcList().forEach(id=>{const row=button('','ph-row',()=>{editing=id;go('npc')});
+const text=el('span','ph-rowtext');text.append(el('b','',nameOf(id)),el('span','ph-preview','Toque para editar'));
+row.append(avatar(id),text);body.append(row)});
+host.append(body)}
+
+function npcScreen(){const id=editing,npc=id?store.npcs[id]||{}:{};
+host.append(head(id?'Editar NPC':'Novo NPC',()=>go('npcs')));
+const body=el('div','ph-body ph-form'),form=el('form'),name=el('input'),photo=el('input'),file=el('input'),info=el('p','ph-error'),save=el('button','ph-primary','Salvar');
+name.className='ph-npcname';name.maxLength=40;name.placeholder='Nome do NPC';name.value=npc.name||'';
+photo.className='ph-npcphoto';photo.placeholder='imgs/... ou https://...';photo.value=npc.photo||'';
+file.type='file';file.accept='image/*';
+file.onchange=async()=>{if(!file.files[0])return;info.textContent='Enviando foto…';save.disabled=true;
+try{photo.value=await up(file.files[0]);info.textContent='Foto enviada. Ela aparece em cerca de 1 minuto.'}
+catch(x){info.textContent='Falha no envio. Configure o GitHub em Conta > Imagens.'}
+save.disabled=false};
+form.append(el('label','','Nome'),name,el('label','','Foto (opcional)'),photo,file,save,info);
+form.onsubmit=async e=>{e.preventDefault();const n=name.value.trim();if(!n){info.textContent='Escreva um nome.';return}
+save.disabled=true;const key=id||'npc-'+Date.now().toString(36),data={name:n,photo:photo.value.trim()};
+try{await setDoc(doc(db,'npcs',key),data);store.npcs={...store.npcs,[key]:data};go('npcs')}
+catch(x){info.textContent='Não foi possível salvar.';save.disabled=false}};
+if(id){let armed=false;const del=button('Excluir NPC','ph-danger',async()=>{if(!armed){armed=true;del.textContent='Confirmar exclusão?';return}
+try{for(const c of store.all.filter(c=>c.data.members.includes(id))){const change={};c.data.members.forEach(m=>{change['saved.'+m]=false});await updateDoc(doc(db,'chats',c.id),change)}
+await deleteDoc(doc(db,'npcs',id));const rest={...store.npcs};delete rest[id];store.npcs=rest;if(persp===id)persp='me';go('npcs')}
+catch(x){info.textContent='Não foi possível excluir.'}});form.append(del)}
+body.append(form);host.append(body)}
+
 function newScreen(){host.append(head('Nova conversa',()=>go('list')));
-const body=el('div','ph-body ph-form'),players=ui.acc.filter(a=>a.role==='player');
-if(!players.length){body.append(el('p','','Nenhum jogador cadastrado ainda.'));host.append(body);return}
+const body=el('div','ph-body ph-form');
+if(!players().length){body.append(el('p','','Nenhum jogador cadastrado ainda.'));host.append(body);return}
 const from=el('select'),to=el('select'),info=el('p','ph-error');
 const option=(select,id,label)=>{const o=el('option','',label);o.value=id;select.append(o)};
 const label=a=>store.phones?.[a.id]?.name?store.phones[a.id].name+' ('+a.username+')':a.username;
-option(from,ui.me.uid,'Minha agenda');players.forEach(a=>{option(from,a.id,'Agenda de '+label(a));option(to,a.id,label(a))});
+option(from,ui.me.uid,'Minha agenda');players().forEach(a=>{option(from,a.id,'Agenda de '+label(a));option(to,a.id,label(a))});
+npcList().forEach(id=>{option(from,id,'NPC: '+nameOf(id)+' (você escreve)');option(to,id,'NPC: '+nameOf(id))});
+option(to,ui.me.uid,'Eu (mestre)');
+if(persp!=='me')from.value=persp;
 const add=el('button','ph-primary','Adicionar contato'),form=el('form');
+from.className='ph-from';to.className='ph-to';
 form.append(el('label','','Na agenda de'),from,el('label','','Adicionar o contato'),to,add,info);
 form.onsubmit=async e=>{e.preventDefault();const a=from.value,b=to.value;
 if(a===b){info.textContent='Escolha duas pessoas diferentes.';return}
+if(!players().some(p=>p.id===a||p.id===b)){info.textContent='Um dos dois precisa ser um jogador.';return}
 add.disabled=true;const members=[a,b].sort(),id=members.join('__'),ref=doc(db,'chats',id);
 try{if((await getDoc(ref)).exists())await updateDoc(ref,{['saved.'+a]:true});
 else await setDoc(ref,{members,saved:{[a]:true}});
-if(a===ui.me.uid){if(!store.chats.some(c=>c.id===id))store.chats.push({id,data:{members,saved:{[a]:true}},side:a,unread:0});go('chat',id);return}
+if(a===ui.me.uid||isNpc(a)){persp='me';if(!store.chats.some(c=>c.id===id)){const c={id,data:{members,saved:{[a]:true}},side:a,unread:0};store.chats.push(c);store.all=[...store.all.filter(x=>x.id!==id),c]}go('chat',id);return}
 info.textContent='Pronto. '+nameOf(b)+' agora está na agenda de '+nameOf(a)+'.'}
 catch(x){info.textContent='Não foi possível adicionar.'}
 add.disabled=false};
 body.append(form);host.append(body)}
 
-function markRead(){const c=store.chats.find(c=>c.id===view.chat);if(!c||!c.unread)return;
+function markRead(){const c=openedChat();if(!c||!c.unread)return;
 const key=c.id+':'+millis(c.data.last?.t);if(key===marked)return;marked=key;
 updateDoc(doc(db,'chats',c.id),{['read.'+c.side]:serverTimestamp()}).catch(()=>{})}
 
-function paint(forceBottom){const box=host&&host.querySelector('.ph-msgs'),c=store.chats.find(c=>c.id===view.chat);if(!box||!c)return;
+function paint(forceBottom){const box=host&&host.querySelector('.ph-msgs'),c=openedChat();if(!box||!c)return;
 const bottom=forceBottom||box.scrollHeight-box.scrollTop-box.clientHeight<60,height=box.scrollHeight,top=box.scrollTop;
 const all=new Map();older.forEach(m=>all.set(m.id,m));live.forEach(m=>all.set(m.id,m));
 const list=[...all.values()].sort((a,b)=>a.t-b.t);box.textContent='';
@@ -109,15 +172,20 @@ chat.data.members.forEach(m=>{change['saved.'+m]=true});
 batch.update(ref,change);
 batch.commit().catch(()=>{error.textContent='A mensagem não foi enviada.';if(!input.value)input.value=text})}
 
-function chatScreen(chat){const other=otherOf(chat);
-const h=head(nameOf(other),()=>go('list'));h.querySelector('.ph-title').before(avatar(other));
+const chatTitle=chat=>chat.readonly?chat.data.members.map(nameOf).join(' e '):nameOf(otherOf(chat));
+
+function chatScreen(chat){const other=otherOf(chat),npc=!chat.readonly&&isNpc(chat.side);
+const h=head(chatTitle(chat),()=>go('list'));h.querySelector('.ph-title').before(avatar(other));
 const box=el('div','ph-body ph-msgs'),error=el('p','ph-error ph-senderror'),form=el('form','ph-compose'),input=el('textarea'),ok=el('button','ph-send','➤');
 input.rows=1;input.maxLength=2000;input.placeholder='Mensagem';ok.title='Enviar';ok.setAttribute('aria-label','Enviar');
 form.append(input,ok);
 form.onsubmit=e=>{e.preventDefault();const text=input.value.trim();if(!text)return;error.textContent='';input.value='';
-send(store.chats.find(c=>c.id===chat.id)||chat,text,input,error);input.focus()};
+send(openedChat()||chat,text,input,error);input.focus()};
 input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}};
-host.append(h,box,error,form);
+host.append(h);
+if(npc){const banner=el('div','ph-as');banner.append(avatar(chat.side),el('span','','Você está respondendo como '),el('b','',nameOf(chat.side)));host.append(banner);input.placeholder='Mensagem como '+nameOf(chat.side);form.classList.add('as-npc')}
+if(chat.readonly)host.append(box,error,el('div','ph-readonly','Só leitura: conversa entre jogadores.'));
+else host.append(box,error,form);
 if(!stopMsgs){const mine=session;
 stopMsgs=onSnapshot(query(collection(db,'chats',chat.id,'msgs'),orderBy('t','desc'),limit(200)),snap=>{if(mine!==session)return;
 const first=!live.length;
@@ -131,19 +199,21 @@ host.closest('#phone').dataset.phtheme=store.phones?.[ui.me.uid]?.theme||'base';
 if(store.error){drawn='error';message('Celular',store.error);return}
 if(!store.phones||!store.ready){drawn='loading';message('Mensagens','Carregando…');return}
 if(!store.phones[ui.me.uid]?.name){drawn='first';nameScreen(true);return}
-if(view.name==='chat'){const chat=store.chats.find(c=>c.id===view.chat);if(chat){drawn='chat';chatScreen(chat);return}leaveChat();view={name:'list',chat:null}}
+if(view.name==='chat'){const chat=openedChat();if(chat){drawn='chat';chatScreen(chat);return}leaveChat();view={name:'list',chat:null}}
 if(view.name==='name'){drawn='name';nameScreen(false);return}
 if(view.name==='new'&&isMod()){drawn='new';newScreen();return}
+if(view.name==='npcs'&&isMod()){drawn='npcs';npcsScreen();return}
+if(view.name==='npc'&&isMod()){drawn='npc';npcScreen();return}
 drawn='list';listScreen()}
 
 function updateScreens(){if(!host)return;
 if(!store.error){
-if(drawn==='chat'){const chat=store.chats.find(c=>c.id===view.chat);if(chat){host.querySelector('.ph-title').textContent=nameOf(otherOf(chat));markRead();return}}
-if((drawn==='first'&&!store.phones?.[ui.me.uid]?.name)||drawn==='name'||drawn==='new')return}
+if(drawn==='chat'){const chat=openedChat();if(chat){host.querySelector('.ph-title').textContent=chatTitle(chat);markRead();return}}
+if((drawn==='first'&&!store.phones?.[ui.me.uid]?.name)||drawn==='name'||drawn==='new'||drawn==='npc')return}
 draw()}
 
 function mountScreens(element,data,onClose){host=element;store=data;close=onClose;drawn='';draw()}
 function unmountScreens(){leaveChat();host=null}
-function resetScreens(){unmountScreens();view={name:'list',chat:null}}
+function resetScreens(){unmountScreens();view={name:'list',chat:null};persp='me';editing=null}
 
 export {mountScreens,updateScreens,unmountScreens,resetScreens};

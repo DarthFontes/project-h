@@ -5,11 +5,12 @@ import {mountScreens,updateScreens,unmountScreens,resetScreens} from './phone-sc
 
 let owner='',stops=[],button=null,badge=null,run=0,store=null;
 const millis=t=>t&&t.toMillis?t.toMillis():0;
-const emptyStore=()=>({chats:[],ready:false,phones:null,npcs:{},error:''});
+const emptyStore=()=>({all:[],chats:[],ready:false,phones:null,npcs:{},error:''});
 
 function mySide(chat){const uid=ui.me.uid,members=chat.members||[];
 if(members.includes(uid))return chat.saved&&chat.saved[uid]?uid:null;
-return isMod()?members.find(m=>m.startsWith('npc-'))||null:null}
+if(!isMod()||!Object.values(chat.saved||{}).some(Boolean))return null;
+return members.find(m=>m.startsWith('npc-'))||null}
 
 async function countUnread(id,chat,side){const last=chat.last;
 if(!side||!last||last.from===side)return 0;
@@ -32,7 +33,7 @@ const mine=++run;
 const list=await Promise.all(snap.docs.map(async d=>{const chat=d.data({serverTimestamps:'estimate'}),side=mySide(chat);
 return {id:d.id,data:chat,side,unread:await countUnread(d.id,chat,side)}}));
 if(mine!==run)return;
-data.chats=list.filter(c=>c.side);data.ready=true;showCount(data.chats.reduce((a,c)=>a+c.unread,0));updateScreens()},fail),
+data.all=list;data.chats=list.filter(c=>c.side);data.ready=true;showCount(data.chats.reduce((a,c)=>a+c.unread,0));updateScreens()},fail),
 onSnapshot(collection(db,'phones'),snap=>{data.phones=byId(snap);updateScreens()},fail),
 onSnapshot(collection(db,'npcs'),snap=>{data.npcs=byId(snap);updateScreens()},fail)]}
 

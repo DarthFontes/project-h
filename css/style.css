@@ -238,3 +238,18 @@ body.has-phone aside{padding-bottom:90px}
 .ph-compose{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:var(--ph-bar);flex:none}
 #phone .ph-compose textarea{resize:none;max-height:110px;field-sizing:content;border-radius:20px}
 #phone button.ph-send{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--ph-accent);color:#fff;padding:0}
+.ph-bar{padding:8px 12px;border-bottom:1px solid #24242c;flex:none}
+.ph-list{flex:1}
+.ph-rowwrap{display:flex;align-items:center;border-bottom:1px solid #24242c}#phone .ph-rowwrap button.ph-row{border-bottom:0;flex:1;min-width:0}
+#phone button.ph-remove{font-size:13px;opacity:.55;padding:8px 10px}#phone button.ph-remove:hover{opacity:1;color:#ff6961}
+.ph-tag{margin-left:6px;padding:1px 6px;border-radius:6px;background:#3a3a44;color:var(--ph-mute);font-size:11px;font-weight:700}
+.ph-tag.npc{background:#ffb340;color:#201400}
+#phone{--ph-npc:#ffb340}
+.ph-as{display:flex;gap:8px;align-items:center;flex:none;flex-wrap:wrap;padding:7px 14px;background:var(--ph-npc);color:#201400;font-size:13px}
+.ph-as .ph-avatar{width:24px;height:24px;font-size:12px}.ph-as span:not(.ph-avatar){margin-right:-4px}
+.ph-compose.as-npc{border-top:3px solid var(--ph-npc)}
+#phone .as-npc button.ph-send{background:var(--ph-npc);color:#201400}
+#phone:has(.ph-as) .ph-msg.mine{background:var(--ph-npc);color:#201400}
+.ph-readonly{flex:none;text-align:center;padding:12px;background:var(--ph-bar);color:var(--ph-mute);font-size:13px}
+#phone .ph-form input[type=file]{margin-top:8px;font-size:13px}
+#phone button.ph-danger{width:100%;margin-top:18px;padding:9px;border:1px solid #ff6961;border-radius:12px;background:none;color:#ff6961}
