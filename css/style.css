@@ -205,3 +205,36 @@ body.has-phone aside{padding-bottom:90px}
 #phone button.ph-close{background:none;border:0;box-shadow:none;color:var(--ph-fg);font-size:18px;padding:4px 8px}
 .ph-body{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--ph-mute)}
 @media(max-width:800px){#phone{inset:0;width:auto;height:auto;padding:0;border:0;border-radius:0;z-index:20}.ph-screen{border-radius:0;padding-top:env(safe-area-inset-top,0px)}.ph-notch{display:none}}
+#phone{--ph-accent:#0a84ff;--ph-bubble:#26262e}
+.ph-app{flex:1;min-height:0;display:flex;flex-direction:column}
+.ph-head{gap:8px;justify-content:flex-start;flex:none}
+.ph-head .ph-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:18px;font-family:inherit;font-weight:700;letter-spacing:0}
+#phone button{font:inherit;box-shadow:none;cursor:pointer}#phone button:active:not(:disabled){transform:none;box-shadow:none}
+#phone button.ph-icon{background:none;border:0;color:var(--ph-fg);font-size:20px;line-height:1;padding:4px 6px}
+#phone button.ph-back{font-size:30px;color:var(--ph-accent)}
+.ph-body{display:block;text-align:left;padding:0;min-height:0}
+.ph-body.ph-center{display:flex;align-items:center;justify-content:center;text-align:center;padding:20px}
+.ph-empty{text-align:center;color:var(--ph-mute);padding:24px 18px}
+.ph-error{color:#ff6961;min-height:0;margin:6px 0}.ph-error:empty{display:none}
+.ph-form{padding:16px;color:var(--ph-fg)}.ph-form label{display:block;margin:12px 0 4px;color:var(--ph-mute);font-size:13px}
+#phone :is(input,select,textarea){font:16px/1.35 Inter,system-ui,sans-serif;width:100%;background:var(--ph-bubble);color:var(--ph-fg);border:1px solid #3a3a44;border-radius:12px;padding:9px 12px;outline:none}
+#phone :is(input,select,textarea):focus{border-color:var(--ph-accent)}
+#phone button.ph-primary{width:100%;margin-top:14px;padding:10px;border:0;border-radius:12px;background:var(--ph-accent);color:#fff;font-weight:700}
+#phone button.ph-row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid #24242c;border-radius:0;color:var(--ph-fg);padding:11px 16px}
+#phone button.ph-row:hover{background:var(--ph-bar)}
+.ph-avatar{flex:none;width:44px;height:44px;border-radius:50%;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#4b4b57;color:#fff;font-weight:700}
+.ph-avatar img{width:100%;height:100%;object-fit:cover}.ph-head .ph-avatar{width:32px;height:32px;font-size:14px}
+.ph-rowtext{flex:1;min-width:0;display:flex;flex-direction:column}.ph-rowtext b,.ph-preview{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ph-preview{color:var(--ph-mute);font-size:14px;font-weight:400}
+.ph-rowside{display:flex;flex-direction:column;align-items:flex-end;gap:4px;color:var(--ph-mute)}
+.ph-count{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--ph-accent);color:#fff;font:700 12px/20px system-ui,sans-serif;text-align:center}
+.ph-msgs{display:flex;flex-direction:column;gap:6px;padding:12px;flex:1}
+.ph-day{align-self:center;color:var(--ph-mute);font-size:12px;margin:8px 0 2px}
+.ph-msg{align-self:flex-start;max-width:80%;background:var(--ph-bubble);color:var(--ph-fg);border-radius:18px 18px 18px 4px;padding:7px 12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ph-msg.mine{align-self:flex-end;background:var(--ph-accent);color:#fff;border-radius:18px 18px 4px 18px}
+.ph-msg time{display:block;text-align:right;font-size:11px;opacity:.65;margin-top:2px}
+#phone button.ph-more{align-self:center;background:var(--ph-bar);border:0;border-radius:14px;color:var(--ph-accent);font-size:13px;padding:6px 12px}
+.ph-senderror{padding:0 14px}
+.ph-compose{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:var(--ph-bar);flex:none}
+#phone .ph-compose textarea{resize:none;max-height:110px;field-sizing:content;border-radius:20px}
+#phone button.ph-send{flex:none;width:40px;height:40px;border-radius:50%;border:0;background:var(--ph-accent);color:#fff;padding:0}

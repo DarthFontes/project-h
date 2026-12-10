@@ -40,3 +40,5 @@ img.onerror=()=>{img.onerror=null;img.src=f.download_url};b.title=f.name;b.appen
 root.addEventListener('click',e=>{const a=e.target.closest('[data-pick]');if(a&&ui.D){e.preventDefault();openPicker(a.dataset.pick)}});
 addEventListener('keydown',e=>{if(e.key==='Escape')closePicker()});
 addEventListener('hashchange',closePicker);
+
+export {config};
