@@ -258,3 +258,23 @@ body.has-phone aside{padding-bottom:90px}
 .ph-attached{display:flex;align-items:flex-start;gap:6px;padding:8px 14px;background:var(--ph-bar);flex:none}.ph-attached[hidden]{display:none}.ph-attached img{max-height:90px;max-width:70%;border-radius:10px}
 .ph-photo{display:block;width:84px;height:84px;border-radius:50%;object-fit:cover;margin:4px 0 8px}.ph-photo[hidden]{display:none}
 #phone button.ph-secondary{width:100%;margin-bottom:8px;padding:9px;border:1px solid var(--ph-accent);border-radius:12px;background:none;color:var(--ph-accent)}
+#board{display:flex;flex-direction:column;height:calc(100vh - 56px);height:calc(100dvh - 56px)}
+main:has(#board){padding-bottom:0}
+.bd-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:var(--card);border-bottom:3px solid var(--ink)}
+.bd-bar select,.bd-bar input.bd-label{width:auto;max-width:220px;padding:3px 8px;font-size:14px}
+.bd-hint,.bd-status{font-size:13px;opacity:.8}.bd-message{padding:20px}
+.bd-scroll{flex:1;overflow:auto;min-height:0}
+.bd-canvas{position:relative;background:#a9794a radial-gradient(circle,rgba(60,30,10,.3) 1.4px,transparent 2px) 0 0/12px 12px}
+.bd-card{position:absolute;width:190px;background:#f6f0e0;color:#221a10;box-shadow:0 5px 12px rgba(0,0,0,.35);padding:0 8px 8px;z-index:1}
+.bd-card:focus-within{z-index:2}.bd-note{background:#ffe88a}.bd-card.linking{outline:3px dashed #b01818}
+.bd-grip{display:flex;justify-content:space-between;align-items:center;cursor:grab;touch-action:none;padding:2px 0}
+.bd-card button{background:none;border:0;box-shadow:none;padding:2px 4px;color:#221a10;font-size:13px}
+.bd-pin{margin:0 auto;font-size:18px!important}
+.bd-card img{display:block;width:100%;max-height:220px;object-fit:cover;cursor:grab;touch-action:none}
+.bd-card textarea{display:block;width:100%;resize:vertical;border:0;background:transparent;color:#221a10;padding:4px 0;margin-top:4px;font:14px/1.35 "Special Elite","Courier New",monospace}
+.bd-link{display:block;margin-top:6px;font-weight:700;color:#7a1010}
+.bd-lines{position:absolute;inset:0;z-index:3;pointer-events:none}
+.bd-string{stroke:#c1121f;stroke-width:2.5;filter:drop-shadow(1px 2px 1px rgba(0,0,0,.4))}.bd-string.on{stroke-width:5}
+.bd-hit{stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
+.bd-text{fill:#fff;stroke:#6b0a10;stroke-width:4;paint-order:stroke;font:700 13px system-ui,sans-serif;text-anchor:middle;pointer-events:auto;cursor:pointer}
+.bd-empty{position:absolute;left:40px;top:40px;max-width:320px;background:#f6f0e0;color:#221a10;padding:14px;margin:0}

@@ -2,6 +2,7 @@ import {onAuthStateChanged,signInWithEmailAndPassword,signOut,reauthenticateWith
 import {auth,S,isMod,pg,db,root,grad,sibs,mail,V,isDesc} from './core.js';
 import {ui,blk} from './state.js';
 import './lightbox.js';
+import {flushBoard,boardUnsaved} from './board.js';
 import {loadMe,load,missing,up,register,place,drop,removeProfile} from './data.js';
 import {flush,unsaved,pending} from './autosave.js';
 import {closeMenu} from './editor.js';
@@ -17,11 +18,13 @@ import {firebaseConfig} from '../config.js';
 onAuthStateChanged(auth,async u=>{if(ui.rg)return;try{await loadMe(u)}catch(e){ui.me=null}let ok=true;try{await load()}catch(e){ok=false;S.pages=[];ui.msg='Falha ao carregar as páginas. Recarregue o site.'}
 try{if(ok&&isMod()&&!pg('home')&&await missing('home')){await setDoc(doc(db,'pages','home'),{t:'Project H.E.R.O.',b:'Bem-vindos à mesa!',p:'',o:0,vis:'public',c:'#e8202a,#e9b44c'});await load()}
 if(ok&&isMod()&&!pg('jogo')&&localStorage.getItem('jogoMade')!=='1'&&await missing('jogo')){await setDoc(doc(db,'pages','jogo'),{t:'Jogo',b:'',p:'home',o:900,vis:'restrict',allow:[],c:'#232526,#6b6b6b',d:'Mesa de jogo (somente moderador).',k:'',ck:'',bl:[{t:'call',x:'',xH:'<p>Página do jogo. Por enquanto só o moderador acessa.</p>',v:'1'}]});localStorage.setItem('jogoMade','1');await load()}}catch(e){}
+const wanted=location.hash.slice(1);ui.cur=wanted||'home';
+if(!ui.me&&wanted&&!['entrar','conta','quadro','home'].includes(wanted)&&!pg(wanted))ui.wanted=wanted;
 render()});
 function openD(){ui.D=ui.edit&&pg(ui.cur)?cd(pg(ui.cur)):null;ui.snap=ui.D?JSON.stringify(ui.D):'';ui.saveState='';ui.trash=null}
 function go(){const next=location.hash.slice(1)||'home';flush();closeMenu();const same=ui.D&&ui.D.id===next;ui.cur=next;ui.side=false;if(!same)openD();render();scrollTo(0,0)}
 addEventListener('hashchange',go);
-addEventListener('beforeunload',e=>{flush();if(unsaved()||ui.draft!==null)e.preventDefault()});
+addEventListener('beforeunload',e=>{flush();flushBoard();if(unsaved()||boardUnsaved()||ui.draft!==null)e.preventDefault()});
 root.addEventListener('input',e=>{if(e.target.id==='nt'){ui.draft=e.target.value;return}const rt=e.target.closest&&e.target.closest('.rte');if(rt){syncRte(rt);return}
 const pi=e.target.dataset.pi;if(pi!==undefined&&ui.D){const x=ui.D.pn[+pi],f=e.target.dataset.pf,j=e.target.dataset.bj;
 if(j!==undefined)x.bt[+j][f]=e.target.value;else if(f==='c1'||f==='c2'){const a=(x.c||'#1b5fd6,#6dd5fa').split(',');a[f==='c1'?0:1]=e.target.value;x.c=a.join(',')}else x[f]=e.target.value;return}
@@ -52,11 +55,12 @@ else if(k==='pmv'){const p=pg(ui.cur),par=p.p||'',j=sibs(par).findIndex(x=>x.id=
 else if(k==='thp'||k==='thw'){const key=k==='thp'?'p':'w';ui.D.th=ui.D.th||{};if(a.dataset.v)ui.D.th[key]=a.dataset.v;else delete ui.D.th[key];render()}
 else if(k==='thclr'){if(ui.D.th)delete ui.D.th[a.dataset.k];render()}
 else if(k==='threset'){ui.D.th={};render()}
+else if(k==='board')location.hash='quadro';
 else if(k==='prof')location.hash=ui.me?'conta':'entrar';
 else if(k==='edit'){flush();closeMenu();ui.edit=!ui.edit;openD();render()}
 else if(k==='tab'){ui.tab=a.dataset.t;render()}
-else if(k==='login'){try{await signInWithEmailAndPassword(auth,mail(V('ln')),V('lp'));location.hash='conta'}catch(x){say('Usuário ou senha incorretos')}}
-else if(k==='logout'){await flush();await signOut(auth);ui.edit=false;ui.D=null;location.hash='home'}
+else if(k==='login'){try{await signInWithEmailAndPassword(auth,mail(V('ln')),V('lp'));location.hash=ui.wanted||'conta';ui.wanted=''}catch(x){say('Usuário ou senha incorretos')}}
+else if(k==='logout'){await flush();await flushBoard();await signOut(auth);ui.edit=false;ui.D=null;location.hash='home'}
 else if(k==='add'){await flush();const id='p'+Date.now().toString(36);await setDoc(doc(db,'pages',id),{t:a.dataset.card?'Novo card':'Nova página',b:'',p:ui.cur,o:Date.now(),vis:'public',c:'#1b5fd6,#6dd5fa',k:a.dataset.card?(pg(ui.cur).ck||''):''});await load();ui.D=null;location.hash=id}
 else if(k==='del'){if(ui.arm!==ui.cur){ui.arm=ui.cur;a.textContent='Confirmar exclusão?';return}ui.arm='';const par=pg(ui.cur).p;await flush();const gone=ui.cur;ui.D=null;await drop(gone);pending.delete(gone);await load();location.hash=par||'home'}
 else if(k==='savenote'){ui.prof={...ui.prof,notes:V('nt')};await setDoc(doc(db,'players',ui.me.username),ui.prof);ui.draft=null;say('Salvo')}

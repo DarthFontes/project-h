@@ -32,6 +32,7 @@ async function removeProfile(id){const account=ui.acc.find(a=>a.id===id);if(!acc
 await updateDoc(doc(db,'accounts',id),{role:'blocked',deleted:true});
 await deleteDoc(doc(db,'players',account.username));
 await deleteDoc(doc(db,'phones',id));
+await deleteDoc(doc(db,'boards',id));
 const chats=await getDocs(query(collection(db,'chats'),where('members','array-contains',id)));
 for(const chat of chats.docs){const msgs=await getDocs(collection(db,'chats',chat.id,'msgs'));
 await Promise.all(msgs.docs.map(m=>deleteDoc(doc(db,'chats',chat.id,'msgs',m.id))));

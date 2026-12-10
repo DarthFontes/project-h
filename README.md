@@ -29,6 +29,10 @@ Fiz este projeto como um desafio pessoal: construir do zero uma wiki completa, c
 - Cores, fontes, largura e imagem de fundo por página, com opção de valer também para as subpáginas.
 - Página inicial em painéis de quadrinho, configurável.
 
+**Quadro de investigação**
+- Cada jogador tem um quadro próprio (botão **Quadro**) para espalhar notas, fotos e páginas do site e ligá-las com barbante.
+- Só o dono e o mestre veem o quadro.
+
 **Contas e permissões**
 - Cada página pode ser vista por todos, só por jogadores logados ou só pelos jogadores escolhidos.
 - O cadastro é aberto. O moderador também cria contas, remove ou restaura o acesso de alguém e exclui perfis. A exclusão apaga anotações e conversas na hora; o login é apagado pela Action do chat alguns minutos depois, e só então o nome fica livre.
@@ -80,6 +84,7 @@ Em **Conta > Imagens**, informe `usuario/repositorio` e um token do GitHub com a
 | `js/pyramid.js` | Pirâmide de investigação |
 | `js/picker.js` | Escolha de imagens do repositório |
 | `js/lightbox.js` | Imagem ampliada ao clicar |
+| `js/board.js` | Quadro de investigação dos jogadores |
 | `js/phone.js` | Botão do celular e mensagens não lidas |
 | `js/phone-screens.js` | Telas do celular e painel do mestre |
 | `js/phone-image.js` | Imagens das conversas |

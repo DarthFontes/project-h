@@ -1,6 +1,7 @@
 import {S,pg,isMod,esc,grad,okimg,bgs,KT,root} from './core.js';
 import {ui} from './state.js';
 import {syncPhone} from './phone.js';
+import {mountBoard} from './board.js';
 import {homeV} from './home.js';
 import {editV} from './editor.js';
 import {themeFor,applyTheme,drawer} from './themes.js';
@@ -26,13 +27,14 @@ const tr=themeFor(p);let h=(tr.nocover?'':'<div class="cover" style="background:
 h+='<h1>'+esc(p.t)+'</h1>'+(okimg(p.img)?'<img src="'+esc(p.img)+'" alt="" class="pic">':'')+(Array.isArray(p.bl)?boxed(p):'<div class="box">'+md(p.b||'')+'</div>');
 if(kids.length)h+=(p.ck||kids.some(x=>x.k||x.img))?'<div class="cards">'+kids.map(x=>'<a class="cd" href="#'+x.id+'"><div class="ci" style="'+esc(bgs(x))+'"></div><b>'+esc(x.t)+(KT[x.k]?'<i class="tag">'+KT[x.k]+'</i>':'')+'</b>'+(x.d?'<span>'+esc(x.d)+'</span>':'')+'</a>').join('')+'</div>':'<div class="subs">'+kids.map(x=>'<a href="#'+x.id+'">'+esc(x.t)+'</a>').join('')+'</div>';
 return h+'</div>'}
-function render(){ui.ae=null;ui.sv=null;ui.arm='';if(ui.cur==='conta'&&!ui.me)ui.cur='entrar';if(ui.cur==='entrar'&&ui.me)ui.cur='conta';
-const sp=ui.cur==='entrar'||ui.cur==='conta';let p=pg(ui.cur);if(!sp&&!p){ui.cur='home';p=pg('home')}applyTheme(themeFor(sp?pg('home'):p));ui.vset=new Set();if(!ui.allp){for(let n=pg(ui.cur);n;n=pg(n.p))ui.vset.add(n.id);S.pages.filter(x=>x.p===ui.cur).forEach(x=>ui.vset.add(x.id))}
-let h='<div class="top"><button id="mb" data-act="menu">Menu</button><span class="crumbs bn">'+(sp?(ui.cur==='conta'?'Conta':'Entrar'):esc(p?p.t:''))+'</span><span class="sp"></span><span class="hint">'+esc(ui.msg)+'</span>';ui.msg='';
+function render(){ui.ae=null;ui.sv=null;ui.arm='';if((ui.cur==='conta'||ui.cur==='quadro')&&!ui.me)ui.cur='entrar';if(ui.cur==='entrar'&&ui.me)ui.cur='conta';
+const sp=ui.cur==='entrar'||ui.cur==='conta'||ui.cur==='quadro';let p=pg(ui.cur);if(!sp&&!p){ui.cur='home';p=pg('home')}applyTheme(themeFor(sp?pg('home'):p));ui.vset=new Set();if(!ui.allp){for(let n=pg(ui.cur);n;n=pg(n.p))ui.vset.add(n.id);S.pages.filter(x=>x.p===ui.cur).forEach(x=>ui.vset.add(x.id))}
+let h='<div class="top"><button id="mb" data-act="menu">Menu</button><span class="crumbs bn">'+(sp?(ui.cur==='conta'?'Conta':ui.cur==='quadro'?'Quadro':'Entrar'):esc(p?p.t:''))+'</span><span class="sp"></span><span class="hint">'+esc(ui.msg)+'</span>';ui.msg='';
 if(ui.edit&&ui.D&&!sp)h+='<span class="hint" id="save">'+esc(ui.saveState)+'</span>';
 if(isMod()&&!sp&&p)h+='<button data-act="edit">'+(ui.edit?'Concluir':'Editar')+'</button>'+(ui.edit?'<button data-act="draw">Aparência</button>':'');
+if(ui.me)h+='<button data-act="board">Quadro</button>';
 h+='<button data-act="prof">'+(ui.me?esc(ui.prof.display||ui.me.username):'Entrar')+'</button></div><div class="wrap'+(ui.hs?' nosd':'')+'"><aside id="sd" class="'+(ui.side?'open':'')+'"><label class="tg"><input type="checkbox" data-act="allp"'+(ui.allp?' checked':'')+' style="width:auto"> Mostrar todas as páginas</label>'+tree('')+'</aside><main>';
-h+=sp?'<div class="cover" style="background:'+grad('#e8202a,#e9b44c')+'"></div><div class="pg">'+(ui.cur==='entrar'?loginV():contaV())+'</div>':(p?pageV(p):'<div class="pg"><p>Carregando…</p></div>');
-const dy=(document.querySelector('.dw')||{}).scrollTop||0;root.innerHTML=h+'</main></div>'+(ui.dr&&ui.edit&&ui.D&&!sp?drawer():'');if(dy&&document.querySelector('.dw'))document.querySelector('.dw').scrollTop=dy;document.title=(pg('home')||{t:'Mesa'}).t;syncPhone()}
+h+=ui.cur==='quadro'?'<div id="board"></div>':sp?'<div class="cover" style="background:'+grad('#e8202a,#e9b44c')+'"></div><div class="pg">'+(ui.cur==='entrar'?loginV():contaV())+'</div>':(p?pageV(p):'<div class="pg"><p>Carregando…</p></div>');
+const dy=(document.querySelector('.dw')||{}).scrollTop||0;root.innerHTML=h+'</main></div>'+(ui.dr&&ui.edit&&ui.D&&!sp?drawer():'');if(dy&&document.querySelector('.dw'))document.querySelector('.dw').scrollTop=dy;document.title=(pg('home')||{t:'Mesa'}).t;if(ui.cur==='quadro')mountBoard(document.getElementById('board'));syncPhone()}
 
 export {tree,say,loginV,contaV,pageV,render};
