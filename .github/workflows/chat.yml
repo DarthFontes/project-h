@@ -1,0 +1,51 @@
+name: Arquivar mensagens
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: chat-archive
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.HAS_KEY == 'true'
+
+      - uses: actions/setup-node@v4
+        if: env.HAS_KEY == 'true'
+        with:
+          node-version: 22
+
+      - name: Preparar a branch chat-data
+        if: env.HAS_KEY == 'true'
+        run: |
+          git config --global user.name "chat-bot"
+          git config --global user.email "chat-bot@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin chat-data; then
+            git fetch --depth=1 origin chat-data
+            git worktree add -B chat-data "$RUNNER_TEMP/data" FETCH_HEAD
+          else
+            git worktree add --detach "$RUNNER_TEMP/data"
+            cd "$RUNNER_TEMP/data"
+            git checkout --orphan chat-data
+            git rm -rfq .
+          fi
+
+      - name: Instalar dependência
+        if: env.HAS_KEY == 'true'
+        run: npm install --no-save --no-package-lock firebase-admin@13
+
+      - name: Arquivar
+        if: env.HAS_KEY == 'true'
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: node scripts/archive-chat.mjs "$RUNNER_TEMP/data"

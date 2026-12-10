@@ -192,3 +192,16 @@ img.zoom{cursor:zoom-in}
 #lb img{max-width:100%;max-height:calc(100% - 40px);object-fit:contain;border:0;box-shadow:0 10px 40px rgba(0,0,0,.6)}
 #lb p{color:#fff;margin:0;font-size:15px;text-align:center}
 #lb button{position:absolute;top:12px;right:12px;color:#fff;font-size:20px}
+#phonebtn{position:fixed;left:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:8;width:58px;height:58px;padding:0;display:flex;align-items:center;justify-content:center;border-radius:50% 50% 50% 8px;background:#1c1c22;color:#fff;border:3px solid #fff;box-shadow:0 6px 18px rgba(0,0,0,.4)}
+#phonebtn:hover{background:#2c2c36}#phonebtn:active:not(:disabled){transform:scale(.95);box-shadow:0 3px 10px rgba(0,0,0,.4)}
+#phonebtn span{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:#ff3b30;color:#fff;border:2px solid #fff;font:700 12px/18px system-ui,sans-serif}
+#phonebtn span[hidden]{display:none}
+body.has-phone aside{padding-bottom:90px}
+#phone{--ph-bg:#101014;--ph-fg:#f2f2f7;--ph-bar:#1c1c22;--ph-mute:#9a9aa5;--ph-frame:#050507;position:fixed;left:16px;bottom:calc(86px + env(safe-area-inset-bottom,0px));z-index:15;width:340px;height:min(680px,calc(100vh - 110px));padding:10px;border-radius:44px;background:var(--ph-frame);border:2px solid #3a3a44;box-shadow:0 20px 60px rgba(0,0,0,.55);font:15px/1.4 Inter,system-ui,sans-serif}
+.ph-screen{display:flex;flex-direction:column;height:100%;border-radius:34px;overflow:hidden;background:var(--ph-bg);color:var(--ph-fg)}
+.ph-notch{width:110px;height:24px;margin:8px auto 0;border-radius:14px;background:var(--ph-frame);flex:none}
+.ph-head{display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:var(--ph-bar)}
+.ph-head b{font-size:20px}
+#phone button.ph-close{background:none;border:0;box-shadow:none;color:var(--ph-fg);font-size:18px;padding:4px 8px}
+.ph-body{flex:1;overflow:auto;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:var(--ph-mute)}
+@media(max-width:800px){#phone{inset:0;width:auto;height:auto;padding:0;border:0;border-radius:0;z-index:20}.ph-screen{border-radius:0;padding-top:env(safe-area-inset-top,0px)}.ph-notch{display:none}}

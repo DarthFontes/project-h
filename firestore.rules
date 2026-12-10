@@ -20,6 +20,42 @@ service cloud.firestore {
             || (resource.data.allow != null && request.auth.uid in resource.data.allow)));
       allow write: if mod();
     }
+    match /npcs/{id} {
+      allow read: if signed();
+      allow write: if mod();
+    }
+    match /phones/{uid} {
+      allow read: if signed();
+      allow create, update: if mod() || (signed() && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['name', 'theme'])
+        && request.resource.data.name is string
+        && request.resource.data.name.size() <= 40);
+      allow delete: if mod();
+    }
+    match /chats/{cid} {
+      function member(data) { return request.auth.uid in data.members; }
+      allow read: if signed() && (mod() || member(resource.data));
+      allow create, delete: if mod();
+      allow update: if mod() || (signed() && member(resource.data)
+        && resource.data.saved[request.auth.uid] == true
+        && request.resource.data.saved[request.auth.uid] == true
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['saved', 'last', 'read']));
+
+      match /msgs/{msg} {
+        function chat() { return get(/databases/$(db)/documents/chats/$(cid)).data; }
+        allow read: if signed() && (mod() || request.auth.uid in chat().members);
+        allow create: if signed() && request.resource.data.keys().hasOnly(['from', 't', 'txt', 'img', 'arch'])
+          && request.resource.data.from in chat().members
+          && request.resource.data.t == request.time
+          && request.resource.data.arch == false
+          && request.resource.data.txt is string
+          && request.resource.data.txt.size() <= 2000
+          && request.resource.data.get('img', '').size() <= 400000
+          && (mod() || (request.resource.data.from == request.auth.uid
+            && chat().saved[request.auth.uid] == true));
+        allow update, delete: if mod();
+      }
+    }
     match /players/{u} {
       allow read: if signed() && (acct().username == u || mod());
       allow create, update: if signed() && (mod()

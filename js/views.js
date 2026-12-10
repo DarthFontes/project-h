@@ -1,5 +1,6 @@
 import {S,pg,isMod,esc,grad,okimg,bgs,KT,root} from './core.js';
 import {ui} from './state.js';
+import {syncPhone} from './phone.js';
 import {homeV} from './home.js';
 import {editV} from './editor.js';
 import {themeFor,applyTheme,drawer} from './themes.js';
@@ -32,6 +33,6 @@ if(ui.edit&&ui.D&&!sp)h+='<span class="hint" id="save">'+esc(ui.saveState)+'</sp
 if(isMod()&&!sp&&p)h+='<button data-act="edit">'+(ui.edit?'Concluir':'Editar')+'</button>'+(ui.edit?'<button data-act="draw">Aparência</button>':'');
 h+='<button data-act="prof">'+(ui.me?esc(ui.prof.display||ui.me.username):'Entrar')+'</button></div><div class="wrap'+(ui.hs?' nosd':'')+'"><aside id="sd" class="'+(ui.side?'open':'')+'"><label class="tg"><input type="checkbox" data-act="allp"'+(ui.allp?' checked':'')+' style="width:auto"> Mostrar todas as páginas</label>'+tree('')+'</aside><main>';
 h+=sp?'<div class="cover" style="background:'+grad('#e8202a,#e9b44c')+'"></div><div class="pg">'+(ui.cur==='entrar'?loginV():contaV())+'</div>':(p?pageV(p):'<div class="pg"><p>Carregando…</p></div>');
-const dy=(document.querySelector('.dw')||{}).scrollTop||0;root.innerHTML=h+'</main></div>'+(ui.dr&&ui.edit&&ui.D&&!sp?drawer():'');if(dy&&document.querySelector('.dw'))document.querySelector('.dw').scrollTop=dy;document.title=(pg('home')||{t:'Mesa'}).t}
+const dy=(document.querySelector('.dw')||{}).scrollTop||0;root.innerHTML=h+'</main></div>'+(ui.dr&&ui.edit&&ui.D&&!sp?drawer():'');if(dy&&document.querySelector('.dw'))document.querySelector('.dw').scrollTop=dy;document.title=(pg('home')||{t:'Mesa'}).t;syncPhone()}
 
 export {tree,say,loginV,contaV,pageV,render};
