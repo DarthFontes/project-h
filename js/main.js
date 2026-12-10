@@ -2,6 +2,7 @@ import {onAuthStateChanged,signInWithEmailAndPassword,signOut,reauthenticateWith
 import {auth,S,isMod,pg,db,root,grad,sibs,mail,V} from './core.js';
 import {ui,blk} from './state.js';
 import './lightbox.js';
+import './search.js';
 import {flushBoard,boardUnsaved} from './board.js';
 import {loadMe,load,missing,up,register,place,drop,removeProfile} from './data.js';
 import {flush,unsaved,pending} from './autosave.js';
@@ -22,7 +23,8 @@ const wanted=location.hash.slice(1);ui.cur=wanted||'home';
 if(!ui.me&&wanted&&!['entrar','conta','quadro','home'].includes(wanted)&&!pg(wanted))ui.wanted=wanted;
 render()});
 function openD(){ui.D=ui.edit&&pg(ui.cur)?cd(pg(ui.cur)):null;ui.snap=ui.D?JSON.stringify(ui.D):'';ui.saveState='';ui.trash=null}
-function go(){const next=location.hash.slice(1)||'home';flush();closeMenu();const same=ui.D&&ui.D.id===next;ui.cur=next;if(!same)openD();render();scrollTo(0,0)}
+let depth=history.state?.n||0;history.replaceState({n:depth},'');
+function go(){if(history.state?.n===undefined)history.replaceState({n:++depth},'');else depth=history.state.n;const next=location.hash.slice(1)||'home';flush();closeMenu();const same=ui.D&&ui.D.id===next;ui.cur=next;if(!same)openD();render();scrollTo(0,0)}
 addEventListener('hashchange',go);
 addEventListener('beforeunload',e=>{flush();flushBoard();if(unsaved()||boardUnsaved()||ui.draft!==null)e.preventDefault()});
 root.addEventListener('input',e=>{if(e.target.id==='nt'){ui.draft=e.target.value;return}const rt=e.target.closest&&e.target.closest('.rte');if(rt){syncRte(rt);return}
@@ -33,11 +35,14 @@ const k=e.target.dataset.th;if(k&&ui.D){ui.D.th=ui.D.th||{};const v=e.target.typ
 const f=e.target.dataset.f;if(!f||!ui.D)return;
 if(f==='c1'||f==='c2'){const a=(ui.D.c||'#333,#555').split(',');a[f==='c1'?0:1]=e.target.value;ui.D.c=a.join(',');root.querySelector('.cover').style.background=grad(ui.D.c)}
 else ui.D[f]=e.target.value});
+root.addEventListener('change',async e=>{if(e.target.dataset.move===undefined||!ui.D)return;const id=ui.D.id,par=e.target.value;
+try{await flush();await place(id,par,sibs(par).filter(x=>x.id!==id).length);await load();ui.D.p=par;say('Página movida')}catch(x){say('Não foi possível mover a página')}});
 root.addEventListener('change',async e=>{const pu=e.target.dataset.pup,ub=e.target.dataset.up,ci=e.target.id==='cimg',bi=e.target.id==='bimg';const T=ui.D,B=T&&ub!==undefined?blk(ub):null,N=T&&pu!==undefined?T.pn[+pu]:null;if((!ci&&!bi&&ub===undefined&&pu===undefined)||!e.target.files[0]||!ui.D)return;say('Enviando imagem…');
 try{const n=await up(e.target.files[0]);if(T!==ui.D){say('A página mudou durante o envio; a imagem não foi aplicada.');return}if(N)N.img=n;else if(B)B.x=n;else if(bi){ui.D.th=ui.D.th||{};ui.D.th.bi=n}else if(ci)ui.D.img=n;say('Imagem enviada. No site ela aparece em cerca de 1 minuto.')}catch(x){say(x===1?'Formato não suportado. Use PNG, JPG, WEBP ou GIF.':x===2?'Imagem grande demais (máximo 20 MB).':'Falha no envio. Configure o GitHub em Conta > Imagens.')}});
 root.addEventListener('click',async e=>{const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;
 try{
 if(k==='menu')location.hash='home';
+else if(k==='back')history.back();
 else if(k==='seed'){const R=[['sinopse','Synopsis','#1b5fd6,#6dd5fa','A campanha em poucas linhas.',''],['perguntas','The questions of the fucking world','#e8202a,#8a1c1c','O que o mundo ainda não respondeu.',''],['herois','Heróis','#11998e,#38ef7d','Você e seus colegas de merda.','hero'],['npcs','NPCs','#41295a,#e8202a','Quem mais está nessa história.','npc'],['lore','Infos extras','#232526,#6b6b6b','Lore, regras da casa e curiosidades.','lore'],['tales','Tales of Project H','#f12711,#f5af19','Registro das sessões.','']];
 await Promise.all(R.map((r,i)=>setDoc(doc(db,'pages',r[0]),{t:r[1],b:'',p:'home',o:i+1,vis:'public',c:r[2],d:r[3],ck:r[4]})));await load();render()}
 else if(k==='draw'){ui.dr=!ui.dr;render()}
@@ -54,6 +59,7 @@ else if(k==='pmv'){const p=pg(ui.cur),par=p.p||'',j=sibs(par).findIndex(x=>x.id=
 else if(k==='thp'||k==='thw'){const key=k==='thp'?'p':'w';ui.D.th=ui.D.th||{};if(a.dataset.v)ui.D.th[key]=a.dataset.v;else delete ui.D.th[key];render()}
 else if(k==='thclr'){if(ui.D.th)delete ui.D.th[a.dataset.k];render()}
 else if(k==='threset'){ui.D.th={};render()}
+else if(k==='reveal'){await flush();const p=pg(ui.cur),vis=p.vis==='restrict'?'players':'restrict';await updateDoc(doc(db,'pages',p.id),{vis});p.vis=vis;if(ui.D&&ui.D.id===p.id){ui.D.vis=vis;ui.snap=JSON.stringify(ui.D)}say(vis==='players'?'Revelada aos jogadores':'Escondida dos jogadores')}
 else if(k==='board')location.hash='quadro';
 else if(k==='prof')location.hash=ui.me?'conta':'entrar';
 else if(k==='edit'){flush();closeMenu();ui.edit=!ui.edit;openD();render()}

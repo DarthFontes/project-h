@@ -269,3 +269,11 @@ main:has(#board){padding-bottom:0}
 .bd-hit{stroke:transparent;stroke-width:14;pointer-events:stroke;cursor:pointer}
 .bd-text{fill:#fff;stroke:#6b0a10;stroke-width:4;paint-order:stroke;font:700 13px system-ui,sans-serif;text-anchor:middle;pointer-events:auto;cursor:pointer}
 .bd-empty{position:absolute;left:40px;top:40px;max-width:320px;background:#f6f0e0;color:#221a10;padding:14px;margin:0}
+.top #search{width:180px}@media(max-width:600px){.top #search{width:120px}}
+#results{position:fixed;z-index:30;width:min(300px,calc(100vw - 16px));max-height:60vh;overflow:auto;background:#fff;color:#222;border:2px solid #222;border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.3);font:15px/1.35 Inter,system-ui,sans-serif}
+#results a{display:block;padding:9px 12px;text-decoration:none;border-bottom:1px solid #e5e5e5}#results a:hover,#results a:focus{background:#f0f0f0}
+#results small{display:block;color:#777}#results p{padding:9px 12px;margin:0;color:#777}
+#revealed{position:fixed;z-index:30;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 100px);background:#1c1c22;color:#fff;border:2px solid #fff;border-radius:10px;padding:10px 14px;text-decoration:none;font:700 14px/1.35 Inter,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+#phonebtn.ring{animation:ring .8s ease}
+@keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(-18deg)}30%{transform:rotate(16deg)}45%{transform:rotate(-12deg)}60%{transform:rotate(9deg)}75%{transform:rotate(-5deg)}}
+@media(prefers-reduced-motion:reduce){#phonebtn.ring{animation:none}}

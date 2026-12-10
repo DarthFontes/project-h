@@ -1,9 +1,15 @@
 import {collection,query,where,onSnapshot,getCountFromServer} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import {db,isMod} from './core.js';
 import {ui} from './state.js';
+import {alertMessage} from './notify.js';
 import {mountScreens,updateScreens,unmountScreens,resetScreens} from './phone-screens.js';
 
-let owner='',stops=[],button=null,badge=null,run=0,store=null;
+let owner='',stops=[],button=null,badge=null,run=0,store=null,arrived=null;
+
+function checkNew(list){const now=new Map();let fresh=false;
+for(const c of list){if(!c.side||!c.data.last)continue;const t=millis(c.data.last.t);now.set(c.id,t);
+if(arrived&&c.data.last.from!==c.side&&t>(arrived.get(c.id)||0))fresh=true}
+arrived=now;if(fresh)alertMessage()}
 const millis=t=>t&&t.toMillis?t.toMillis():0;
 const emptyStore=()=>({all:[],chats:[],ready:false,phones:null,npcs:{},error:''});
 
@@ -33,6 +39,7 @@ const mine=++run;
 const list=await Promise.all(snap.docs.map(async d=>{const chat=d.data({serverTimestamps:'estimate'}),side=mySide(chat);
 return {id:d.id,data:chat,side,unread:await countUnread(d.id,chat,side)}}));
 if(mine!==run)return;
+checkNew(list);
 data.all=list;data.chats=list.filter(c=>c.side);data.ready=true;showCount(data.chats.reduce((a,c)=>a+c.unread,0));updateScreens()},fail),
 onSnapshot(collection(db,'phones'),snap=>{data.phones=byId(snap);updateScreens()},fail),
 onSnapshot(collection(db,'npcs'),snap=>{data.npcs=byId(snap);updateScreens()},fail)]}
@@ -52,7 +59,7 @@ button.onclick=()=>document.getElementById('phone')?closePhone():openPhone();
 document.body.append(button);document.body.classList.add('has-phone');showCount(0)}
 
 function syncPhone(){const key=ui.me?ui.me.uid+':'+ui.me.role:'';
-if(key===owner)return;owner=key;run++;
+if(key===owner)return;owner=key;run++;arrived=null;
 stops.forEach(s=>s());stops=[];closePhone();resetScreens();
 if(button){button.remove();button=null;document.body.classList.remove('has-phone')}
 if(!key)return;store=emptyStore();createButton();stops=listen(store)}

@@ -2,6 +2,7 @@ import {S,pg,isMod,esc,grad,okimg,bgs,KT,root} from './core.js';
 import {ui} from './state.js';
 import {syncPhone} from './phone.js';
 import {mountBoard} from './board.js';
+import {watchPages} from './reveal.js';
 import {homeV} from './home.js';
 import {editV} from './editor.js';
 import {themeFor,applyTheme,drawer} from './themes.js';
@@ -28,12 +29,14 @@ if(kids.length)h+=(p.ck||kids.some(x=>x.k||x.img))?'<div class="cards">'+kids.ma
 return h+'</div>'}
 function render(){ui.ae=null;ui.sv=null;ui.arm='';if((ui.cur==='conta'||ui.cur==='quadro')&&!ui.me)ui.cur='entrar';if(ui.cur==='entrar'&&ui.me)ui.cur='conta';
 const sp=ui.cur==='entrar'||ui.cur==='conta'||ui.cur==='quadro';let p=pg(ui.cur);if(!sp&&!p){ui.cur='home';p=pg('home')}applyTheme(themeFor(sp?pg('home'):p));
-let h='<div class="top"><button id="mb" data-act="menu">Menu</button><span class="crumbs bn">'+(sp?(ui.cur==='conta'?'Conta':ui.cur==='quadro'?'Quadro':'Entrar'):esc(p?p.t:''))+'</span><span class="sp"></span><span class="hint">'+esc(ui.msg)+'</span>';ui.msg='';
+let h='<div class="top"><button id="mb" data-act="menu">Menu</button>'+(history.state?.n?'<button data-act="back" title="Voltar para a página anterior">← Voltar</button>':'')+'<span class="crumbs bn">'+(sp?(ui.cur==='conta'?'Conta':ui.cur==='quadro'?'Quadro':'Entrar'):esc(p?p.t:''))+'</span><span class="sp"></span><span class="hint">'+esc(ui.msg)+'</span>';ui.msg='';
 if(ui.edit&&ui.D&&!sp)h+='<span class="hint" id="save">'+esc(ui.saveState)+'</span>';
 if(isMod()&&!sp&&p)h+='<button data-act="edit">'+(ui.edit?'Concluir':'Editar')+'</button>'+(ui.edit?'<button data-act="draw">Aparência</button>':'');
+h+='<input id="search" type="search" placeholder="Buscar página…" aria-label="Buscar página" autocomplete="off">';
+if(isMod()&&!sp&&p&&p.id!=='home'&&(p.vis==='restrict'||p.vis==='players'))h+='<button data-act="reveal">'+(p.vis==='restrict'?'Revelar aos jogadores':'Esconder dos jogadores')+'</button>';
 if(ui.me)h+='<button data-act="board">Quadro</button>';
 h+='<button data-act="prof">'+(ui.me?esc(ui.prof.display||ui.me.username):'Entrar')+'</button></div><div class="wrap"><main>';
 h+=ui.cur==='quadro'?'<div id="board"></div>':sp?'<div class="cover" style="background:'+grad('#e8202a,#e9b44c')+'"></div><div class="pg">'+(ui.cur==='entrar'?loginV():contaV())+'</div>':(p?pageV(p):'<div class="pg"><p>Carregando…</p></div>');
-const dy=(document.querySelector('.dw')||{}).scrollTop||0;root.innerHTML=h+'</main></div>'+(ui.dr&&ui.edit&&ui.D&&!sp?drawer():'');if(dy&&document.querySelector('.dw'))document.querySelector('.dw').scrollTop=dy;document.title=(pg('home')||{t:'Mesa'}).t;if(ui.cur==='quadro')mountBoard(document.getElementById('board'));syncPhone()}
+const dy=(document.querySelector('.dw')||{}).scrollTop||0;root.innerHTML=h+'</main></div>'+(ui.dr&&ui.edit&&ui.D&&!sp?drawer():'');if(dy&&document.querySelector('.dw'))document.querySelector('.dw').scrollTop=dy;document.title=(pg('home')||{t:'Mesa'}).t;if(ui.cur==='quadro')mountBoard(document.getElementById('board'));syncPhone();watchPages()}
 
 export {say,loginV,contaV,pageV,render};

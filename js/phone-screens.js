@@ -3,6 +3,7 @@ import {db,isMod} from './core.js';
 import {ui} from './state.js';
 import {config,openPicker} from './picker.js';
 import {openZoom} from './lightbox.js';
+import {soundOn,toggleSound} from './notify.js';
 import {shrink,imageSrc} from './phone-image.js';
 import {up} from './data.js';
 
@@ -74,7 +75,8 @@ option('me','Meu celular');players().forEach(a=>option(a.id,'Celular de '+nameOf
 npcList().forEach(id=>option(id,'NPC: '+nameOf(id)));
 s.value=persp;s.onchange=()=>{persp=s.value;go('list')};return s}
 
-function listScreen(){const actions=[button('✎','ph-icon ph-rename',()=>go('name'),'Mudar meu nome')];
+function listScreen(){const bell=button(soundOn()?'🔔':'🔕','ph-icon ph-sound',()=>{toggleSound();bell.textContent=soundOn()?'🔔':'🔕'},'Som de mensagem nova');
+const actions=[bell,button('✎','ph-icon ph-rename',()=>go('name'),'Mudar meu nome')];
 if(isMod())actions.unshift(button('+','ph-icon ph-new',()=>go('new'),'Adicionar contato'),button('🎭','ph-icon ph-npcs',()=>go('npcs'),'NPCs'));
 host.append(head('Mensagens',null,...actions));
 if(isMod()){const bar=el('div','ph-bar');bar.append(selector());host.append(bar)}

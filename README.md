@@ -10,6 +10,9 @@ Fiz este projeto como um desafio pessoal: construir do zero uma wiki completa, c
 
 **Páginas e edição**
 - Páginas e subpáginas, acessadas pelos painéis da página inicial. O botão **Menu** volta para ela.
+- Busca no topo, por título ou pelo texto da página.
+- Botão "← Voltar" para a página anterior.
+- O mestre pode mover uma página para dentro de outra (Propriedades da página) e revelar uma página restrita aos jogadores com um clique. Ela aparece para eles na hora.
 - Edição direto na página: `/` numa linha vazia (ou o botão **+**) insere um bloco, a alça **⠿** arrasta, transforma, duplica ou exclui, e selecionar um texto abre a barra de formatação.
 - Blocos: texto, títulos, imagem, destaque, recolhível, colunas, divisor e **pirâmide de investigação**.
 - O recolhível guarda outros blocos dentro dele, como imagens ou outra pirâmide.
@@ -31,7 +34,8 @@ Fiz este projeto como um desafio pessoal: construir do zero uma wiki completa, c
 
 **Quadro de investigação**
 - Cada jogador tem um quadro próprio (botão **Quadro**) para espalhar notas, fotos e páginas do site e ligá-las com barbante.
-- Só o dono e o mestre veem o quadro.
+- Só o dono e o mestre veem o quadro individual.
+- Há também um **quadro do grupo**, que todos editam juntos, ao vivo.
 
 **Contas e permissões**
 - Cada página pode ser vista por todos, só por jogadores logados ou só pelos jogadores escolhidos.
@@ -39,7 +43,7 @@ Fiz este projeto como um desafio pessoal: construir do zero uma wiki completa, c
 - Cada jogador tem nome de exibição, senha e anotações próprias.
 
 **Celular**
-- Um botão no canto inferior esquerdo abre um celular com as conversas, em tempo real, com texto e imagens.
+- Um botão no canto inferior esquerdo abre um celular com as conversas, em tempo real, com texto e imagens, e aviso sonoro de mensagem nova.
 - O mestre cria NPCs, responde como eles, decide quem está na agenda de quem e pode ver todas as conversas.
 - As mensagens são arquivadas no git, na branch `chat-data`, por uma GitHub Action que roda a cada 10 minutos. As imagens das conversas ficam na pasta `chat-imgs/` dessa branch, separadas das imagens do site. Para ela funcionar, gere uma chave privada no Firebase (Configurações do projeto > Contas de serviço) e salve o conteúdo no secret `FIREBASE_SERVICE_ACCOUNT` do repositório. Como o repositório é público, as conversas também são.
 
@@ -84,7 +88,10 @@ Em **Conta > Imagens**, informe `usuario/repositorio` e um token do GitHub com a
 | `js/pyramid.js` | Pirâmide de investigação |
 | `js/picker.js` | Escolha de imagens do repositório |
 | `js/lightbox.js` | Imagem ampliada ao clicar |
-| `js/board.js` | Quadro de investigação dos jogadores |
+| `js/board.js` | Quadros de investigação |
+| `js/search.js` | Busca de páginas |
+| `js/reveal.js` | Aviso de página revelada |
+| `js/notify.js` | Som e vibração de mensagem nova |
 | `js/phone.js` | Botão do celular e mensagens não lidas |
 | `js/phone-screens.js` | Telas do celular e painel do mestre |
 | `js/phone-image.js` | Imagens das conversas |

@@ -1,4 +1,4 @@
-import {S,pg,esc,grad,okimg,root} from './core.js';
+import {isDesc,S,pg,esc,grad,okimg,root} from './core.js';
 import {ui,blk,kidsOf,split} from './state.js';
 import {nb,sized} from './blocks.js';
 import {rte,tbar,md} from './richtext.js';
@@ -19,6 +19,7 @@ h+=row('Descrição','<input data-f="d" value="'+esc(d.d||'')+'" placeholder="Va
 h+=row('Imagem do card','<input data-f="img" value="'+esc(d.img||'')+'" placeholder="imgs/... ou https://..."><label class="file">Enviar<input type="file" id="cimg" accept="image/*"></label><button data-pick="card">Escolher</button>');
 h+=row('Tipo dos cards filhos','<select data-f="ck">'+opts([['','Normal'],['hero','Heróis'],['npc','NPCs'],['lore','Lore']],d.ck)+'</select>');
 h+=row('Cores da capa','<input type="color" data-f="c1" value="'+esc(cc[0])+'"><input type="color" data-f="c2" value="'+esc(cc[1]||cc[0])+'">');
+if(p.id!=='home')h+=row('Dentro de','<select data-move>'+opts(S.pages.filter(x=>!isDesc(x.id,p.id)).map(x=>[x.id,x.id==='home'?'Página inicial':x.t]),pg(p.id)?.p||'home')+'</select>');
 if(p.id!=='home')h+=row('Página','<button data-act="pmv" data-d="-1">Mover para cima</button><button data-act="pmv" data-d="1">Mover para baixo</button><button class="danger" data-act="del">Excluir página</button>');
 return '<details class="props ui" data-keep="props"'+(ui.props?' open':'')+'><summary>Propriedades da página</summary>'+h+'</details>'}
 

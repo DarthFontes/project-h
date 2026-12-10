@@ -21,7 +21,7 @@ service cloud.firestore {
       allow write: if mod();
     }
     match /boards/{uid} {
-      allow read, write: if signed() && (request.auth.uid == uid || mod());
+      allow read, write: if signed() && (uid == 'grupo' || request.auth.uid == uid || mod());
     }
     match /npcs/{id} {
       allow read: if signed();
