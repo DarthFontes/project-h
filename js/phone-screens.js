@@ -1,7 +1,9 @@
 import {collection,doc,query,orderBy,limit,onSnapshot,writeBatch,serverTimestamp,updateDoc,setDoc,getDoc,deleteDoc} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
 import {db,isMod} from './core.js';
 import {ui} from './state.js';
-import {config} from './picker.js';
+import {config,openPicker} from './picker.js';
+import {openZoom} from './lightbox.js';
+import {shrink,imageSrc} from './phone-image.js';
 import {up} from './data.js';
 
 let host=null,store=null,close=null,view={name:'list',chat:null},drawn='',live=[],older=[],months=null,historyError=false,loading=false,stopMsgs=null,session=0,marked='',persp='me',editing=null;
@@ -98,10 +100,14 @@ name.className='ph-npcname';name.maxLength=40;name.placeholder='Nome do NPC';nam
 photo.className='ph-npcphoto';photo.placeholder='imgs/... ou https://...';photo.value=npc.photo||'';
 file.type='file';file.accept='image/*';
 file.onchange=async()=>{if(!file.files[0])return;info.textContent='Enviando foto…';save.disabled=true;
-try{photo.value=await up(file.files[0]);info.textContent='Foto enviada. Ela aparece em cerca de 1 minuto.'}
+try{photo.value=await up(file.files[0]);showPhoto();info.textContent='Foto enviada. Ela aparece em cerca de 1 minuto.'}
 catch(x){info.textContent='Falha no envio. Configure o GitHub em Conta > Imagens.'}
 save.disabled=false};
-form.append(el('label','','Nome'),name,el('label','','Foto (opcional)'),photo,file,save,info);
+const choose=button('Escolher uma já enviada','ph-secondary ph-choose',()=>openPicker(path=>{photo.value=path;info.textContent='Foto escolhida. Toque em Salvar.';showPhoto()}));
+const preview=el('img','ph-photo');preview.alt='';
+function showPhoto(){const v=photo.value.trim();preview.hidden=!/^(imgs\/[\w.-]+|https:\/\/[^\s"'<>()]+)$/.test(v);if(!preview.hidden)preview.src=v}
+photo.oninput=showPhoto;showPhoto();
+form.append(el('label','','Nome'),name,el('label','','Foto (opcional)'),preview,choose,photo,el('label','','Ou envie uma nova'),file,save,info);
 form.onsubmit=async e=>{e.preventDefault();const n=name.value.trim();if(!n){info.textContent='Escreva um nome.';return}
 save.disabled=true;const key=id||'npc-'+Date.now().toString(36),data={name:n,photo:photo.value.trim()};
 try{await setDoc(doc(db,'npcs',key),data);store.npcs={...store.npcs,[key]:data};go('npcs')}
@@ -149,7 +155,11 @@ if(historyError)box.append(button('Tentar carregar o histórico','ph-more',loadO
 else if(months&&months.length)box.append(button('Carregar mensagens anteriores','ph-more',loadOlder));
 if(!list.length&&!loading)box.append(el('p','ph-empty','Nenhuma mensagem ainda.'));
 let last='';list.forEach(m=>{const d=day(m.t);if(d!==last){box.append(el('div','ph-day',d));last=d}
-const b=el('div','ph-msg'+(m.de===c.side?' mine':''));b.append(el('span','',m.txt||'📷 Imagem'),el('time','',hour(m.t)));box.append(b)});
+const b=el('div','ph-msg'+(m.de===c.side?' mine':'')),src=imageSrc(m.img);
+if(src){const img=el('img');img.alt='Imagem enviada';img.src=src;img.onclick=()=>openZoom(src);
+img.onload=()=>{if(bottom)box.scrollTop=box.scrollHeight};b.append(img)}
+if(m.txt||!src)b.append(el('span','',m.txt||'📷 Imagem indisponível'));
+b.append(el('time','',hour(m.t)));box.append(b)});
 box.scrollTop=bottom?box.scrollHeight:top+box.scrollHeight-height}
 
 async function listMonths(chat){const g=config();if(!g.repo)return [];
@@ -161,16 +171,16 @@ async function loadOlder(){if(loading)return;const mine=session,chat=view.chat,f
 try{const found=first?await listMonths(chat):months;if(mine!==session)return;months=found;
 if(months.length){const r=await fetch('https://raw.githubusercontent.com/'+config().repo+'/chat-data/chat/'+chat+'/'+months[0]);
 if(!r.ok)throw r.status;const data=await r.json();if(mine!==session)return;months.shift();
-older.push(...data.map(m=>({id:m.id,de:m.de,t:m.t,txt:m.txt||''})))}}
+older.push(...data.map(m=>({id:m.id,de:m.de,t:m.t,txt:m.txt||'',img:m.img||''})))}}
 catch(x){if(mine!==session)return;historyError=true}
 loading=false;paint(first)}
 
-function send(chat,text,input,error){const batch=writeBatch(db),ref=doc(db,'chats',chat.id);
-batch.set(doc(collection(db,'chats',chat.id,'msgs')),{from:chat.side,t:serverTimestamp(),txt:text,arch:false});
+function send(chat,text,image,input,error,restore){const batch=writeBatch(db),ref=doc(db,'chats',chat.id);
+batch.set(doc(collection(db,'chats',chat.id,'msgs')),{from:chat.side,t:serverTimestamp(),txt:text,arch:false,...(image?{img:image}:{})});
 const change={last:{from:chat.side,t:serverTimestamp(),txt:text.slice(0,80)},['read.'+chat.side]:serverTimestamp()};
 chat.data.members.forEach(m=>{change['saved.'+m]=true});
 batch.update(ref,change);
-batch.commit().catch(()=>{error.textContent='A mensagem não foi enviada.';if(!input.value)input.value=text})}
+batch.commit().catch(()=>{error.textContent='A mensagem não foi enviada.';if(!input.value)input.value=text;if(image)restore(image)})}
 
 const chatTitle=chat=>chat.readonly?chat.data.members.map(nameOf).join(' e '):nameOf(otherOf(chat));
 
@@ -178,18 +188,27 @@ function chatScreen(chat){const other=otherOf(chat),npc=!chat.readonly&&isNpc(ch
 const h=head(chatTitle(chat),()=>go('list'));h.querySelector('.ph-title').before(avatar(other));
 const box=el('div','ph-body ph-msgs'),error=el('p','ph-error ph-senderror'),form=el('form','ph-compose'),input=el('textarea'),ok=el('button','ph-send','➤');
 input.rows=1;input.maxLength=2000;input.placeholder='Mensagem';ok.title='Enviar';ok.setAttribute('aria-label','Enviar');
-form.append(input,ok);
-form.onsubmit=e=>{e.preventDefault();const text=input.value.trim();if(!text)return;error.textContent='';input.value='';
-send(openedChat()||chat,text,input,error);input.focus()};
+let image='';
+const attached=el('div','ph-attached'),thumb=el('img'),file=el('input');thumb.alt='Imagem anexada';
+attached.append(thumb,button('✕','ph-icon ph-unattach',()=>attach(''),'Tirar imagem'));
+function attach(data){image=data;attached.hidden=!data;if(data)thumb.src=data;else thumb.removeAttribute('src')}
+attach('');
+file.type='file';file.accept='image/*';file.hidden=true;
+file.onchange=async()=>{const f=file.files[0];file.value='';if(!f)return;error.textContent='';ok.disabled=true;
+try{attach(await shrink(f))}catch(x){error.textContent='Não foi possível usar essa imagem.'}
+ok.disabled=false;input.focus()};
+form.append(button('📷','ph-icon ph-attach',()=>file.click(),'Enviar imagem'),file,input,ok);
+form.onsubmit=e=>{e.preventDefault();const text=input.value.trim(),data=image;if(!text&&!data)return;error.textContent='';input.value='';attach('');
+send(openedChat()||chat,text,data,input,error,attach);input.focus()};
 input.onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();form.requestSubmit()}};
 host.append(h);
 if(npc){const banner=el('div','ph-as');banner.append(avatar(chat.side),el('span','','Você está respondendo como '),el('b','',nameOf(chat.side)));host.append(banner);input.placeholder='Mensagem como '+nameOf(chat.side);form.classList.add('as-npc')}
 if(chat.readonly)host.append(box,error,el('div','ph-readonly','Só leitura: conversa entre jogadores.'));
-else host.append(box,error,form);
+else host.append(box,error,attached,form);
 if(!stopMsgs){const mine=session;
 stopMsgs=onSnapshot(query(collection(db,'chats',chat.id,'msgs'),orderBy('t','desc'),limit(200)),snap=>{if(mine!==session)return;
 const first=!live.length;
-live=snap.docs.map(d=>{const m=d.data({serverTimestamps:'estimate'});return {id:d.id,de:m.from,t:millis(m.t)||Date.now(),txt:m.txt||''}});
+live=snap.docs.map(d=>{const m=d.data({serverTimestamps:'estimate'});return {id:d.id,de:m.from,t:millis(m.t)||Date.now(),txt:m.txt||'',img:m.img||''}});
 paint(first)},()=>{error.textContent='Não foi possível carregar as mensagens.'});
 loadOlder()}
 paint(true);markRead()}

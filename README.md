@@ -34,6 +34,11 @@ Fiz este projeto como um desafio pessoal: construir do zero uma wiki completa, c
 - O cadastro é aberto. O moderador também cria contas, remove ou restaura o acesso de alguém e exclui perfis. A exclusão apaga anotações e conversas na hora; o login é apagado pela Action do chat alguns minutos depois, e só então o nome fica livre.
 - Cada jogador tem nome de exibição, senha e anotações próprias.
 
+**Celular**
+- Um botão no canto inferior esquerdo abre um celular com as conversas, em tempo real, com texto e imagens.
+- O mestre cria NPCs, responde como eles, decide quem está na agenda de quem e pode ver todas as conversas.
+- As mensagens são arquivadas no git, na branch `chat-data`, por uma GitHub Action que roda a cada 10 minutos. As imagens das conversas ficam na pasta `chat-imgs/` dessa branch, separadas das imagens do site. Para ela funcionar, gere uma chave privada no Firebase (Configurações do projeto > Contas de serviço) e salve o conteúdo no secret `FIREBASE_SERVICE_ACCOUNT` do repositório. Como o repositório é público, as conversas também são.
+
 ## Como montar o seu
 
 ### 1. Firebase (plano grátis Spark)
@@ -75,6 +80,10 @@ Em **Conta > Imagens**, informe `usuario/repositorio` e um token do GitHub com a
 | `js/pyramid.js` | Pirâmide de investigação |
 | `js/picker.js` | Escolha de imagens do repositório |
 | `js/lightbox.js` | Imagem ampliada ao clicar |
+| `js/phone.js` | Botão do celular e mensagens não lidas |
+| `js/phone-screens.js` | Telas do celular e painel do mestre |
+| `js/phone-image.js` | Imagens das conversas |
+| `scripts/archive-chat.mjs` | Arquiva as mensagens no git |
 | `js/themes.js` | Temas e painel de aparência |
 | `js/home.js` | Painéis da página inicial |
 | `js/data.js` | Leitura e escrita no Firebase e no GitHub |

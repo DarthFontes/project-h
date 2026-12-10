@@ -24,8 +24,8 @@ function closePicker(){const e=document.getElementById('picker');if(e)e.remove()
 
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e}
 
-function openPicker(key){closePicker();const page=ui.D,set=setter(key);
-const apply=v=>{closePicker();if(ui.D!==page)return;set(v);render()};
+function openPicker(target){closePicker();const custom=typeof target==='function',page=ui.D,set=custom?target:setter(target);
+const apply=v=>{closePicker();if(custom){set(v);return}if(ui.D!==page)return;set(v);render()};
 const back=el('div','ui');back.id='picker';const box=el('div','pbox');back.append(box);
 const head=el('div','phead'),close=el('button','','✕'),upl=el('label','file','Enviar nova'),file=el('input'),msg=el('p','pmsg','Carregando imagens…'),grid=el('div','pgrid');
 file.type='file';file.accept='image/*';upl.append(file);head.append(el('b','','Escolher imagem'),upl,close);box.append(head,msg,grid);
@@ -41,4 +41,4 @@ root.addEventListener('click',e=>{const a=e.target.closest('[data-pick]');if(a&&
 addEventListener('keydown',e=>{if(e.key==='Escape')closePicker()});
 addEventListener('hashchange',closePicker);
 
-export {config};
+export {config,openPicker};

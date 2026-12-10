@@ -57,7 +57,7 @@ stops.forEach(s=>s());stops=[];closePhone();resetScreens();
 if(button){button.remove();button=null;document.body.classList.remove('has-phone')}
 if(!key)return;store=emptyStore();createButton();stops=listen(store)}
 
-document.addEventListener('pointerdown',e=>{if(document.getElementById('phone')&&!e.target.closest('#phone,#phonebtn'))closePhone()});
-addEventListener('keydown',e=>{if(e.key==='Escape')closePhone()});
+document.addEventListener('pointerdown',e=>{if(document.getElementById('phone')&&!e.target.closest('#phone,#phonebtn,#picker,#lb'))closePhone()},true);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!document.querySelector('#picker,#lb'))closePhone()},true);
 
 export {syncPhone};
