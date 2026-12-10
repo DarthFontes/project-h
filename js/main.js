@@ -1,5 +1,5 @@
 import {onAuthStateChanged,signInWithEmailAndPassword,signOut,reauthenticateWithCredential,EmailAuthProvider,updatePassword,getAuth,createUserWithEmailAndPassword} from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
-import {auth,S,isMod,pg,db,root,grad,sibs,mail,V,isDesc} from './core.js';
+import {auth,S,isMod,pg,db,root,grad,sibs,mail,V} from './core.js';
 import {ui,blk} from './state.js';
 import './lightbox.js';
 import {flushBoard,boardUnsaved} from './board.js';
@@ -22,7 +22,7 @@ const wanted=location.hash.slice(1);ui.cur=wanted||'home';
 if(!ui.me&&wanted&&!['entrar','conta','quadro','home'].includes(wanted)&&!pg(wanted))ui.wanted=wanted;
 render()});
 function openD(){ui.D=ui.edit&&pg(ui.cur)?cd(pg(ui.cur)):null;ui.snap=ui.D?JSON.stringify(ui.D):'';ui.saveState='';ui.trash=null}
-function go(){const next=location.hash.slice(1)||'home';flush();closeMenu();const same=ui.D&&ui.D.id===next;ui.cur=next;ui.side=false;if(!same)openD();render();scrollTo(0,0)}
+function go(){const next=location.hash.slice(1)||'home';flush();closeMenu();const same=ui.D&&ui.D.id===next;ui.cur=next;if(!same)openD();render();scrollTo(0,0)}
 addEventListener('hashchange',go);
 addEventListener('beforeunload',e=>{flush();flushBoard();if(unsaved()||boardUnsaved()||ui.draft!==null)e.preventDefault()});
 root.addEventListener('input',e=>{if(e.target.id==='nt'){ui.draft=e.target.value;return}const rt=e.target.closest&&e.target.closest('.rte');if(rt){syncRte(rt);return}
@@ -37,7 +37,7 @@ root.addEventListener('change',async e=>{const pu=e.target.dataset.pup,ub=e.targ
 try{const n=await up(e.target.files[0]);if(T!==ui.D){say('A página mudou durante o envio; a imagem não foi aplicada.');return}if(N)N.img=n;else if(B)B.x=n;else if(bi){ui.D.th=ui.D.th||{};ui.D.th.bi=n}else if(ci)ui.D.img=n;say('Imagem enviada. No site ela aparece em cerca de 1 minuto.')}catch(x){say(x===1?'Formato não suportado. Use PNG, JPG, WEBP ou GIF.':x===2?'Imagem grande demais (máximo 20 MB).':'Falha no envio. Configure o GitHub em Conta > Imagens.')}});
 root.addEventListener('click',async e=>{const a=e.target.closest('[data-act]');if(!a)return;const k=a.dataset.act;
 try{
-if(k==='menu'){if(matchMedia('(max-width:800px)').matches){ui.side=!ui.side;document.getElementById('sd').classList.toggle('open',ui.side)}else{ui.hs=!ui.hs;localStorage.setItem('hs',ui.hs?'1':'0');render()}}
+if(k==='menu')location.hash='home';
 else if(k==='seed'){const R=[['sinopse','Synopsis','#1b5fd6,#6dd5fa','A campanha em poucas linhas.',''],['perguntas','The questions of the fucking world','#e8202a,#8a1c1c','O que o mundo ainda não respondeu.',''],['herois','Heróis','#11998e,#38ef7d','Você e seus colegas de merda.','hero'],['npcs','NPCs','#41295a,#e8202a','Quem mais está nessa história.','npc'],['lore','Infos extras','#232526,#6b6b6b','Lore, regras da casa e curiosidades.','lore'],['tales','Tales of Project H','#f12711,#f5af19','Registro das sessões.','']];
 await Promise.all(R.map((r,i)=>setDoc(doc(db,'pages',r[0]),{t:r[1],b:'',p:'home',o:i+1,vis:'public',c:r[2],d:r[3],ck:r[4]})));await load();render()}
 else if(k==='draw'){ui.dr=!ui.dr;render()}
@@ -45,7 +45,6 @@ else if(k==='rmode'){ui.rm=!ui.rm;render()}
 else if(k==='reg')await register();
 else if(k==='accdel'){const id=a.dataset.id;if(ui.arm!=='acc:'+id){ui.arm='acc:'+id;a.textContent='Confirmar? Não dá para desfazer';return}ui.arm='';a.disabled=true;await removeProfile(id);say('Perfil excluído')}
 else if(k==='accrole'){const r=a.dataset.r;await updateDoc(doc(db,'accounts',a.dataset.id),{role:r});ui.acc=ui.acc.map(x=>x.id===a.dataset.id?{...x,role:r}:x);say(r==='blocked'?'Acesso removido':'Acesso restaurado')}
-else if(k==='allp'){ui.allp=!ui.allp;localStorage.setItem('allp',ui.allp?'1':'0');render()}
 else if(k==='hpadd'){ui.D.pn.push({id:'n'+Date.now().toString(36),t:'Novo painel',l:'',u:'',d:'',w:'6',s:'a',ht:'m',c:'#1b5fd6,#6dd5fa',img:'',bt:[]});render()}
 else if(k==='hpdel'){ui.D.pn.splice(+a.dataset.i,1);render()}
 else if(k==='hpmv'){const i=+a.dataset.i,j=i+ +a.dataset.d;if(j>=0&&j<ui.D.pn.length){[ui.D.pn[i],ui.D.pn[j]]=[ui.D.pn[j],ui.D.pn[i]];render()}}
@@ -76,14 +75,5 @@ root.addEventListener('mousedown',e=>{if(e.target.closest&&e.target.closest('.tb
 root.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cmd]');if(b)run(b.dataset.cmd,b.dataset.v)});
 root.addEventListener('change',e=>{const k=e.target.dataset&&e.target.dataset.tsel;if(k&&e.target.value){run(k,e.target.value);e.target.value=''}});
 root.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.tcol;if(k)run(k,e.target.value)});
-let dg=null;
-const zone=(e,a)=>{const r=a.getBoundingClientRect(),y=(e.clientY-r.top)/r.height;return a.dataset.id==='home'?'i':y<.28?'b':y>.72?'a':'i'};
-const clr=()=>root.querySelectorAll('.dz').forEach(x=>x.classList.remove('dz','dz-b','dz-a','dz-i'));
-root.addEventListener('dragstart',e=>{const a=e.target.closest&&e.target.closest('a[data-id]');if(a&&isMod()){dg=a.dataset.id;e.dataTransfer.setData('text/plain',dg);e.dataTransfer.effectAllowed='move'}});
-root.addEventListener('dragover',e=>{const a=e.target.closest&&e.target.closest('a[data-id]');if(!a||!dg)return;e.preventDefault();clr();a.classList.add('dz','dz-'+zone(e,a))});
-root.addEventListener('dragend',()=>{dg=null;clr()});
-root.addEventListener('drop',async e=>{const a=e.target.closest&&e.target.closest('a[data-id]');if(!a||!dg)return;e.preventDefault();const id=dg,t=a.dataset.id,z=zone(e,a);dg=null;clr();
-if(id===t||isDesc(t,id))return;let par,idx;if(z==='i'){par=t;idx=sibs(t).length}else{par=pg(t).p||'';idx=sibs(par).filter(x=>x.id!==id).findIndex(x=>x.id===t)+(z==='a'?1:0)}
-try{await place(id,par,idx);await load();render()}catch(x){say('Não foi possível mover a página')}});
 root.addEventListener('mouseover',e=>{const a=e.target.closest('[data-d]'),t=document.getElementById('hdt');if(a&&t){t.textContent=a.dataset.t;document.getElementById('hdp').textContent=a.dataset.d}});
 go();

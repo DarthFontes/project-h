@@ -9,7 +9,7 @@ Fiz este projeto como um desafio pessoal: construir do zero uma wiki completa, c
 ## O que dá para fazer
 
 **Páginas e edição**
-- Páginas e subpáginas em árvore, reorganizadas arrastando no menu lateral.
+- Páginas e subpáginas, acessadas pelos painéis da página inicial. O botão **Menu** volta para ela.
 - Edição direto na página: `/` numa linha vazia (ou o botão **+**) insere um bloco, a alça **⠿** arrasta, transforma, duplica ou exclui, e selecionar um texto abre a barra de formatação.
 - Blocos: texto, títulos, imagem, destaque, recolhível, colunas, divisor e **pirâmide de investigação**.
 - O recolhível guarda outros blocos dentro dele, como imagens ou outra pirâmide.

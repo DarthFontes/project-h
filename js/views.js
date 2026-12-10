@@ -8,7 +8,6 @@ import {themeFor,applyTheme,drawer} from './themes.js';
 import {md} from './richtext.js';
 import {blV} from './blocks.js';
 
-function tree(pid){const k=S.pages.filter(x=>{const top=!x.p||!pg(x.p);return (pid?x.p===pid:top)&&(ui.allp||top||ui.vset.has(x.id))});return k.length?'<ul>'+k.map(x=>'<li><a href="#'+x.id+'"'+(isMod()&&x.id!=='home'?' draggable="true"':'')+' data-id="'+x.id+'" class="'+(x.id===ui.cur?'on':'')+'">'+esc(x.t)+'</a>'+tree(x.id)+'</li>').join('')+'</ul>':''}
 const say=t=>{ui.msg=t;render()};
 function loginV(){const f='<div class="row"><input id="ln" placeholder="Nome de usuário" autocapitalize="none"><input id="lp" type="password" placeholder="Senha'+(ui.rm?' (mín. 6)':'')+'"></div>';
 return ui.rm?'<h1>Criar conta</h1><p class="hint">Escolha um nome de usuário e uma senha.</p>'+f+'<div class="row"><button data-act="reg">Criar conta</button><button data-act="rmode">Já tenho conta</button></div>':'<h1>Entrar</h1>'+f+'<div class="row"><button data-act="login">Entrar</button><button data-act="rmode">Criar conta</button></div>'}
@@ -28,13 +27,13 @@ h+='<h1>'+esc(p.t)+'</h1>'+(okimg(p.img)?'<img src="'+esc(p.img)+'" alt="" class
 if(kids.length)h+=(p.ck||kids.some(x=>x.k||x.img))?'<div class="cards">'+kids.map(x=>'<a class="cd" href="#'+x.id+'"><div class="ci" style="'+esc(bgs(x))+'"></div><b>'+esc(x.t)+(KT[x.k]?'<i class="tag">'+KT[x.k]+'</i>':'')+'</b>'+(x.d?'<span>'+esc(x.d)+'</span>':'')+'</a>').join('')+'</div>':'<div class="subs">'+kids.map(x=>'<a href="#'+x.id+'">'+esc(x.t)+'</a>').join('')+'</div>';
 return h+'</div>'}
 function render(){ui.ae=null;ui.sv=null;ui.arm='';if((ui.cur==='conta'||ui.cur==='quadro')&&!ui.me)ui.cur='entrar';if(ui.cur==='entrar'&&ui.me)ui.cur='conta';
-const sp=ui.cur==='entrar'||ui.cur==='conta'||ui.cur==='quadro';let p=pg(ui.cur);if(!sp&&!p){ui.cur='home';p=pg('home')}applyTheme(themeFor(sp?pg('home'):p));ui.vset=new Set();if(!ui.allp){for(let n=pg(ui.cur);n;n=pg(n.p))ui.vset.add(n.id);S.pages.filter(x=>x.p===ui.cur).forEach(x=>ui.vset.add(x.id))}
+const sp=ui.cur==='entrar'||ui.cur==='conta'||ui.cur==='quadro';let p=pg(ui.cur);if(!sp&&!p){ui.cur='home';p=pg('home')}applyTheme(themeFor(sp?pg('home'):p));
 let h='<div class="top"><button id="mb" data-act="menu">Menu</button><span class="crumbs bn">'+(sp?(ui.cur==='conta'?'Conta':ui.cur==='quadro'?'Quadro':'Entrar'):esc(p?p.t:''))+'</span><span class="sp"></span><span class="hint">'+esc(ui.msg)+'</span>';ui.msg='';
 if(ui.edit&&ui.D&&!sp)h+='<span class="hint" id="save">'+esc(ui.saveState)+'</span>';
 if(isMod()&&!sp&&p)h+='<button data-act="edit">'+(ui.edit?'Concluir':'Editar')+'</button>'+(ui.edit?'<button data-act="draw">Aparência</button>':'');
 if(ui.me)h+='<button data-act="board">Quadro</button>';
-h+='<button data-act="prof">'+(ui.me?esc(ui.prof.display||ui.me.username):'Entrar')+'</button></div><div class="wrap'+(ui.hs?' nosd':'')+'"><aside id="sd" class="'+(ui.side?'open':'')+'"><label class="tg"><input type="checkbox" data-act="allp"'+(ui.allp?' checked':'')+' style="width:auto"> Mostrar todas as páginas</label>'+tree('')+'</aside><main>';
+h+='<button data-act="prof">'+(ui.me?esc(ui.prof.display||ui.me.username):'Entrar')+'</button></div><div class="wrap"><main>';
 h+=ui.cur==='quadro'?'<div id="board"></div>':sp?'<div class="cover" style="background:'+grad('#e8202a,#e9b44c')+'"></div><div class="pg">'+(ui.cur==='entrar'?loginV():contaV())+'</div>':(p?pageV(p):'<div class="pg"><p>Carregando…</p></div>');
 const dy=(document.querySelector('.dw')||{}).scrollTop||0;root.innerHTML=h+'</main></div>'+(ui.dr&&ui.edit&&ui.D&&!sp?drawer():'');if(dy&&document.querySelector('.dw'))document.querySelector('.dw').scrollTop=dy;document.title=(pg('home')||{t:'Mesa'}).t;if(ui.cur==='quadro')mountBoard(document.getElementById('board'));syncPhone()}
 
-export {tree,say,loginV,contaV,pageV,render};
+export {say,loginV,contaV,pageV,render};
