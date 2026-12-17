@@ -277,3 +277,4 @@ main:has(#board){padding-bottom:0}
 #phonebtn.ring{animation:ring .8s ease}
 @keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(-18deg)}30%{transform:rotate(16deg)}45%{transform:rotate(-12deg)}60%{transform:rotate(9deg)}75%{transform:rotate(-5deg)}}
 @media(prefers-reduced-motion:reduce){#phonebtn.ring{animation:none}}
+.ph-gametime{text-align:center;padding:4px 10px;color:var(--ph-mute);font-size:12px}

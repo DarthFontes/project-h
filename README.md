@@ -12,6 +12,9 @@ Fiz este projeto como um desafio pessoal: construir do zero uma wiki completa, c
 - Páginas e subpáginas, acessadas pelos painéis da página inicial. O botão **Menu** volta para ela.
 - Busca no topo, por título ou pelo texto da página.
 - Botão "← Voltar" para a página anterior.
+- Cada um pode colocar uma foto no próprio celular (✎). Ela é arquivada no git junto com as mensagens.
+- Relógio da campanha (🕒 na lista de conversas, só o mestre): define a data e a hora do jogo, e as mensagens de todos seguem a partir dela. O tempo do jogo passa 10 vezes mais devagar que o real.
+- O mestre pode apagar uma conversa do celular por inteiro (🗑 no topo dela), inclusive o que já foi arquivado.
 - O mestre pode mover uma página para dentro de outra (Propriedades da página) e revelar uma página restrita aos jogadores com um clique. Ela aparece para eles na hora.
 - Edição direto na página: `/` numa linha vazia (ou o botão **+**) insere um bloco, a alça **⠿** arrasta, transforma, duplica ou exclui, e selecionar um texto abre a barra de formatação.
 - Blocos: texto, títulos, imagem, destaque, recolhível, colunas, divisor e **pirâmide de investigação**.

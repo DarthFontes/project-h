@@ -23,7 +23,7 @@ if(!side||!last||last.from===side)return 0;
 const seen=chat.read&&chat.read[side];
 if(seen&&millis(last.t)<=millis(seen))return 0;
 try{const msgs=collection(db,'chats',id,'msgs');
-const r=await getCountFromServer(seen?query(msgs,where('t','>',seen)):msgs);
+const r=await getCountFromServer(seen?query(msgs,where('sent','>',seen)):msgs);
 return Math.max(1,r.data().count)}catch(e){return 1}}
 
 function showCount(n){if(!button)return;badge.textContent=n>99?'99+':String(n);badge.hidden=!n;
@@ -40,7 +40,7 @@ const list=await Promise.all(snap.docs.map(async d=>{const chat=d.data({serverTi
 return {id:d.id,data:chat,side,unread:await countUnread(d.id,chat,side)}}));
 if(mine!==run)return;
 checkNew(list);
-data.all=list;data.chats=list.filter(c=>c.side);data.ready=true;showCount(data.chats.reduce((a,c)=>a+c.unread,0));updateScreens()},fail),
+data.all=list.filter(c=>!c.data.cleared||c.data.last||Object.values(c.data.saved||{}).some(Boolean));data.chats=data.all.filter(c=>c.side);data.ready=true;showCount(data.chats.reduce((a,c)=>a+c.unread,0));updateScreens()},fail),
 onSnapshot(collection(db,'phones'),snap=>{data.phones=byId(snap);updateScreens()},fail),
 onSnapshot(collection(db,'npcs'),snap=>{data.npcs=byId(snap);updateScreens()},fail)]}
 

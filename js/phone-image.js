@@ -2,7 +2,7 @@ import {config} from './picker.js';
 
 const LIMIT=390000;
 const INLINE=/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/;
-const STORED=/^chat-imgs\/[\w-]+\/[\w-]+\.(jpg|png|webp)$/;
+const STORED=/^(chat|phone)-imgs\/[\w-]+\/[\w-]+\.(jpg|png|webp)$/;
 
 async function shrink(file,limit=LIMIT,start=1280){if(!file.type.startsWith('image/'))throw new Error('tipo');
 const bitmap=await createImageBitmap(file),canvas=document.createElement('canvas');
