@@ -278,3 +278,7 @@ main:has(#board){padding-bottom:0}
 @keyframes ring{0%,100%{transform:rotate(0)}15%{transform:rotate(-18deg)}30%{transform:rotate(16deg)}45%{transform:rotate(-12deg)}60%{transform:rotate(9deg)}75%{transform:rotate(-5deg)}}
 @media(prefers-reduced-motion:reduce){#phonebtn.ring{animation:none}}
 .ph-gametime{text-align:center;padding:4px 10px;color:var(--ph-mute);font-size:12px}
+.ui .pgrid button.pfolder{display:flex;align-items:center;justify-content:center;aspect-ratio:1;font-size:13px;text-align:center;word-break:break-word}.phead .pnew{margin-right:6px}
+.ph-search{width:100%;box-sizing:border-box;margin-top:6px;padding:7px 12px;border:0;border-radius:14px;background:var(--ph-frame);color:var(--ph-fg);font-size:14px}.ph-bar select+.ph-search{margin-top:8px}.ph-bar .ph-search:first-child{margin-top:0}
+.ph-group{padding:8px 16px 4px;color:var(--ph-mute);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.ph-pinbtn{opacity:.4}.ph-pinbtn.on{opacity:1}

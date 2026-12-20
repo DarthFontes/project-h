@@ -4,7 +4,7 @@ import {ui,blk} from './state.js';
 import './lightbox.js';
 import './search.js';
 import {flushBoard,boardUnsaved} from './board.js';
-import {loadMe,load,missing,up,register,place,drop,removeProfile} from './data.js';
+import {loadMe,load,missing,up,register,place,drop,removeProfile,folderName} from './data.js';
 import {flush,unsaved,pending} from './autosave.js';
 import {closeMenu} from './editor.js';
 import './picker.js';
@@ -73,7 +73,7 @@ else if(k==='savedn'){ui.prof={...ui.prof,display:V('dn').trim()};await setDoc(d
 else if(k==='chpw'){const u=auth.currentUser;await reauthenticateWithCredential(u,EmailAuthProvider.credential(mail(ui.me.username),V('cp')));await updatePassword(u,V('np2'));say('Senha trocada')}
 else if(k==='mk'){const n=V('nu').trim().toLowerCase().replace(/[^a-z0-9._-]/g,''),p=V('npw');if(!n||p.length<6){say('Informe nome e senha (mín. 6)');return}
 const sa=getAuth(initializeApp(firebaseConfig,'sec'+Date.now())),c=await createUserWithEmailAndPassword(sa,mail(n),p);await setDoc(doc(db,'accounts',c.user.uid),{username:n,role:'player'});await signOut(sa);await loadMe(auth.currentUser);say('Jogador criado')}
-else if(k==='savegh'){localStorage.setItem('gh',JSON.stringify({repo:V('gr').trim(),branch:V('gb').trim(),token:V('gt').trim()}));say('Salvo neste aparelho')}
+else if(k==='savegh'){localStorage.setItem('gh',JSON.stringify({repo:V('gr').trim(),branch:V('gb').trim(),token:V('gt').trim(),folder:folderName(V('gf'))}));say('Salvo neste aparelho')}
 }catch(x){say('Não foi possível concluir a ação')}});
 document.addEventListener('selectionchange',()=>{const s=getSelection();if(!s.rangeCount)return;const n=s.anchorNode,el=n&&(n.nodeType===1?n:n.parentElement),r=el&&el.closest&&el.closest('.rte');if(r){ui.ae=r;ui.sv=s.getRangeAt(0).cloneRange()}});
 root.addEventListener('paste',e=>{const r=e.target.closest&&e.target.closest('.rte');if(!r)return;e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))});

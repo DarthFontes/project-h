@@ -15,7 +15,7 @@ const pg=id=>S.pages.find(x=>x.id===id);
 const isMod=()=>ui.me&&ui.me.role==='mod';
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function grad(c){var a=(c||'#333,#555').split(',');return 'linear-gradient(135deg,'+a[0]+','+(a[1]||a[0])+')'}
-const okimg=u=>/^(imgs\/[\w.-]+|https:\/\/[^\s"'<>()]+)$/.test(u||'');
+const okimg=u=>/^(imgs\/(?:[\w-]+\/)?[\w.-]+|https:\/\/[^\s"'<>()]+)$/.test(u||'');
 const KT={hero:'HERÓI',npc:'NPC',lore:'LORE'};
 const bgs=x=>x&&okimg(x.img)?'background-image:url('+x.img+')':'background:'+grad((x&&x.c)||'#1b5fd6,#6dd5fa');
 const okc=c=>/^#[0-9a-f]{3,8}$/i.test(c||'');

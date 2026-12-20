@@ -7,7 +7,8 @@ import {soundOn,toggleSound} from './notify.js';
 import {shrink,imageSrc} from './phone-image.js';
 import {up} from './data.js';
 
-let host=null,store=null,close=null,view={name:'list',chat:null},drawn='',live=[],older=[],months=null,historyError=false,loading=false,stopMsgs=null,session=0,marked='',persp='me',editing=null;
+const PHOTO=/^(imgs\/(?:[\w-]+\/)?[\w.-]+|https:\/\/[^\s"'<>()]+)$/;
+let filterText='',refill=null,host=null,store=null,close=null,view={name:'list',chat:null},drawn='',live=[],older=[],months=null,historyError=false,loading=false,stopMsgs=null,session=0,marked='',persp='me',editing=null;
 
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}
 function button(text,cls,onClick,label){const b=el('button',cls,text);b.type='button';b.onclick=onClick;if(label){b.title=label;b.setAttribute('aria-label',label)}return b}
@@ -17,8 +18,18 @@ return store.phones?.[id]?.name||ui.acc.find(a=>a.id===id)?.username||'Sem nome'
 const otherOf=chat=>chat.data.members.find(m=>m!==chat.side)||chat.side;
 const isNpc=id=>id.startsWith('npc-');
 const inUse=chat=>Object.values(chat.data.saved||{}).some(Boolean);
+const groupOf=id=>store.npcs[id]?.group||'';
+const norm=s=>(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const pinned=viewer=>{try{return new Set(JSON.parse(localStorage.getItem('phonePins:'+viewer)||'[]'))}catch(e){return new Set()}};
+const togglePin=(viewer,other)=>{const s=pinned(viewer);if(!s.delete(other))s.add(other);localStorage.setItem('phonePins:'+viewer,JSON.stringify([...s]))};
 const players=()=>ui.acc.filter(a=>a.role==='player');
 const npcList=()=>Object.keys(store.npcs).sort((a,b)=>nameOf(a).localeCompare(nameOf(b)));
+
+function npcGroups(){const m=new Map();npcList().forEach(id=>{const g=groupOf(id);if(!m.has(g))m.set(g,[]);m.get(g).push(id)});
+return [...m].sort((a,b)=>(!a[0])-(!b[0])||a[0].localeCompare(b[0]))}
+function npcOptions(select,text){const groups=npcGroups(),named=groups.some(([g])=>g);
+groups.forEach(([g,ids])=>{const box=named?el('optgroup'):select;if(named)box.label=g||'Sem grupo';
+ids.forEach(id=>{const o=el('option','',text(id));o.value=id;box.append(o)});if(named)select.append(box)})}
 
 function openedChat(){if(persp==='me')return store.chats.find(c=>c.id===view.chat);
 const c=store.all.find(c=>c.id===view.chat);if(!c||!c.data.members.includes(persp))return;
@@ -37,7 +48,7 @@ const hour=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-d
 const day=t=>new Date(t).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'numeric'});
 
 function avatar(id){const name=nameOf(id),a=el('span','ph-avatar',name.trim().charAt(0).toUpperCase()||'?');
-const npc=store.npcs[id]?.photo,src=isNpc(id)?(/^(imgs\/[\w.-]+|https:\/\/[^\s"'<>()]+)$/.test(npc||'')?npc:''):imageSrc(store.phones?.[id]?.photo);
+const npc=store.npcs[id]?.photo,src=isNpc(id)?(PHOTO.test(npc||'')?npc:''):imageSrc(store.phones?.[id]?.photo);
 if(src){a.textContent='';const i=el('img');i.src=src;i.alt='';a.append(i)}
 return a}
 
@@ -72,6 +83,7 @@ body.append(form);host.append(body);input.focus()}
 
 function chatRow(c,viewer){const other=c.data.members.find(m=>m!==viewer)||viewer,last=c.data.last,row=button('','ph-row',()=>go('chat',c.id));
 const text=el('span','ph-rowtext'),title=el('b','',nameOf(other));
+if(pinned(viewer).has(other))title.prepend('📌 ');
 if(persp==='me'&&isNpc(viewer))title.append(el('span','ph-tag npc','como '+nameOf(viewer)));
 else if(persp!=='me'&&!c.data.saved?.[persp]&&!isNpc(persp))title.append(el('span','ph-tag',inUse(c)?'fora da agenda':'removido'));
 text.append(title,el('span','ph-preview',last?(last.from===viewer?(persp==='me'?'Você: ':nameOf(viewer)+': '):'')+(last.txt||'📷 Imagem'):'Sem mensagens'));
@@ -89,20 +101,26 @@ wrap.append(row,remove);return wrap}
 function selector(){const s=el('select','ph-persp');
 const option=(id,label)=>{const o=el('option','',label);o.value=id;s.append(o)};
 option('me','Meu celular');players().forEach(a=>option(a.id,'Celular de '+nameOf(a.id)+' ('+a.username+')'));
-npcList().forEach(id=>option(id,'NPC: '+nameOf(id)));
-s.value=persp;s.onchange=()=>{persp=s.value;go('list')};return s}
+npcOptions(s,id=>'NPC: '+nameOf(id));
+s.value=persp;s.onchange=()=>{persp=s.value;filterText='';go('list')};return s}
 
 function listScreen(){const bell=button(soundOn()?'🔔':'🔕','ph-icon ph-sound',()=>{toggleSound();bell.textContent=soundOn()?'🔔':'🔕'},'Som de mensagem nova');
 const actions=[bell,button('✎','ph-icon ph-rename',()=>go('name'),'Mudar meu nome')];
 if(isMod())actions.unshift(button('🕒','ph-icon ph-clock',()=>go('clock'),'Relógio da campanha'),button('+','ph-icon ph-new',()=>go('new'),'Adicionar contato'),button('🎭','ph-icon ph-npcs',()=>go('npcs'),'NPCs'));
 host.append(head('Mensagens',null,...actions));
-if(isMod()){const bar=el('div','ph-bar');bar.append(selector());host.append(bar)}
+const bar=el('div','ph-bar'),search=el('input','ph-search');search.type='search';search.placeholder='Buscar contato…';search.value=filterText;
+if(isMod())bar.append(selector());bar.append(search);host.append(bar);
 if(gameClock()!==null)host.append(el('div','ph-gametime',gameLabel()));
 const body=el('div','ph-body ph-list');
-const source=persp==='me'?store.chats:store.all.filter(c=>c.data.members.includes(persp));
-const chats=[...source].sort((a,b)=>millis(b.data.last?.t)-millis(a.data.last?.t));
-if(!chats.length)body.append(el('p','ph-empty',isMod()?'Nenhuma conversa aqui. Toque em + para adicionar um contato.':'Nenhum contato ainda. O mestre precisa adicionar alguém.'));
-chats.forEach(c=>body.append(chatRow(c,persp==='me'?c.side:persp)));
+const viewerOf=c=>persp==='me'?c.side:persp,otherOf2=c=>c.data.members.find(m=>m!==viewerOf(c))||viewerOf(c);
+function fill(){body.textContent='';
+const source=persp==='me'?store.chats:store.all.filter(c=>c.data.members.includes(persp)),q=norm(filterText.trim()),pins=new Map();
+const isPinned=c=>{const v=viewerOf(c);if(!pins.has(v))pins.set(v,pinned(v));return pins.get(v).has(otherOf2(c))};
+const chats=source.filter(c=>!q||norm(nameOf(otherOf2(c))).includes(q)||norm(c.data.last?.txt).includes(q))
+.sort((a,b)=>isPinned(b)-isPinned(a)||millis(b.data.last?.t)-millis(a.data.last?.t));
+if(!chats.length)body.append(el('p','ph-empty',q?'Nenhum contato encontrado.':isMod()?'Nenhuma conversa aqui. Toque em + para adicionar um contato.':'Nenhum contato ainda. O mestre precisa adicionar alguém.'));
+chats.forEach(c=>body.append(chatRow(c,viewerOf(c))))}
+search.oninput=()=>{filterText=search.value;fill()};refill=fill;fill();
 host.append(body)}
 
 function clockScreen(){host.append(head('Relógio da campanha',()=>go('list')));
@@ -120,14 +138,18 @@ body.append(form);host.append(body)}
 function npcsScreen(){host.append(head('NPCs',()=>go('list'),button('+','ph-icon ph-newnpc',()=>{editing=null;go('npc')},'Criar NPC')));
 const body=el('div','ph-body ph-list');
 if(!npcList().length)body.append(el('p','ph-empty','Nenhum NPC ainda. Toque em + para criar.'));
-npcList().forEach(id=>{const row=button('','ph-row',()=>{editing=id;go('npc')});
+const groups=npcGroups(),named=groups.some(([g])=>g);
+groups.forEach(([g,ids])=>{if(named)body.append(el('div','ph-group',g||'Sem grupo'));
+ids.forEach(id=>{const row=button('','ph-row',()=>{editing=id;go('npc')});
 const text=el('span','ph-rowtext');text.append(el('b','',nameOf(id)),el('span','ph-preview','Toque para editar'));
-row.append(avatar(id),text);body.append(row)});
+row.append(avatar(id),text);body.append(row)})});
 host.append(body)}
 
 function npcScreen(){const id=editing,npc=id?store.npcs[id]||{}:{};
 host.append(head(id?'Editar NPC':'Novo NPC',()=>go('npcs')));
-const body=el('div','ph-body ph-form'),form=el('form'),name=el('input'),photo=el('input'),file=el('input'),info=el('p','ph-error'),save=el('button','ph-primary','Salvar');
+const body=el('div','ph-body ph-form'),form=el('form'),name=el('input'),group=el('input'),list=el('datalist'),photo=el('input'),file=el('input'),info=el('p','ph-error'),save=el('button','ph-primary','Salvar');
+group.className='ph-npcgroup';group.maxLength=30;group.placeholder='Ex.: Polícia, Família…';group.value=npc.group||'';group.setAttribute('list','ph-groups');list.id='ph-groups';
+[...new Set(npcList().map(groupOf).filter(Boolean))].forEach(g=>{const o=el('option');o.value=g;list.append(o)});
 name.className='ph-npcname';name.maxLength=40;name.placeholder='Nome do NPC';name.value=npc.name||'';
 photo.className='ph-npcphoto';photo.placeholder='imgs/... ou https://...';photo.value=npc.photo||'';
 file.type='file';file.accept='image/*';
@@ -137,11 +159,11 @@ catch(x){info.textContent='Falha no envio. Configure o GitHub em Conta > Imagens
 save.disabled=false};
 const choose=button('Escolher uma já enviada','ph-secondary ph-choose',()=>openPicker(path=>{photo.value=path;info.textContent='Foto escolhida. Toque em Salvar.';showPhoto()}));
 const preview=el('img','ph-photo');preview.alt='';
-function showPhoto(){const v=photo.value.trim();preview.hidden=!/^(imgs\/[\w.-]+|https:\/\/[^\s"'<>()]+)$/.test(v);if(!preview.hidden)preview.src=v}
+function showPhoto(){const v=photo.value.trim();preview.hidden=!PHOTO.test(v);if(!preview.hidden)preview.src=v}
 photo.oninput=showPhoto;showPhoto();
-form.append(el('label','','Nome'),name,el('label','','Foto (opcional)'),preview,choose,photo,el('label','','Ou envie uma nova'),file,save,info);
+form.append(el('label','','Nome'),name,el('label','','Grupo (opcional)'),group,list,el('label','','Foto (opcional)'),preview,choose,photo,el('label','','Ou envie uma nova'),file,save,info);
 form.onsubmit=async e=>{e.preventDefault();const n=name.value.trim();if(!n){info.textContent='Escreva um nome.';return}
-save.disabled=true;const key=id||'npc-'+Date.now().toString(36),data={name:n,photo:photo.value.trim()};
+save.disabled=true;const key=id||'npc-'+Date.now().toString(36),data={name:n,photo:photo.value.trim(),group:group.value.trim()};
 try{await setDoc(doc(db,'npcs',key),data);store.npcs={...store.npcs,[key]:data};go('npcs')}
 catch(x){info.textContent='Não foi possível salvar.';save.disabled=false}};
 if(id){let armed=false;const del=button('Excluir NPC','ph-danger',async()=>{if(!armed){armed=true;del.textContent='Confirmar exclusão?';return}
@@ -157,7 +179,7 @@ const from=el('select'),to=el('select'),info=el('p','ph-error');
 const option=(select,id,label)=>{const o=el('option','',label);o.value=id;select.append(o)};
 const label=a=>store.phones?.[a.id]?.name?store.phones[a.id].name+' ('+a.username+')':a.username;
 option(from,ui.me.uid,'Minha agenda');players().forEach(a=>{option(from,a.id,'Agenda de '+label(a));option(to,a.id,label(a))});
-npcList().forEach(id=>{option(from,id,'NPC: '+nameOf(id)+' (você escreve)');option(to,id,'NPC: '+nameOf(id))});
+npcOptions(from,id=>'NPC: '+nameOf(id)+' (você escreve)');npcOptions(to,id=>'NPC: '+nameOf(id));
 option(to,ui.me.uid,'Eu (mestre)');
 if(persp!=='me')from.value=persp;
 const add=el('button','ph-primary','Adicionar contato'),form=el('form');
@@ -228,7 +250,8 @@ try{await wipeChat(chat);if(view.chat===chat.id)go('list')}catch(x){b.disabled=f
 return b}
 
 function chatScreen(chat){const other=otherOf(chat),npc=!chat.readonly&&isNpc(chat.side);
-const h=head(chatTitle(chat),()=>go('list'),...(isMod()?[wipeButton(chat)]:[]));h.querySelector('.ph-title').before(avatar(other));
+const viewer=persp==='me'?chat.side:persp,target=chat.data.members.find(m=>m!==viewer)||viewer,pin=button('📌','ph-icon ph-pinbtn'+(pinned(viewer).has(target)?' on':''),()=>{togglePin(viewer,target);pin.classList.toggle('on',pinned(viewer).has(target))},'Fixar no topo da lista');
+const h=head(chatTitle(chat),()=>go('list'),...(chat.readonly?[]:[pin]),...(isMod()?[wipeButton(chat)]:[]));h.querySelector('.ph-title').before(avatar(other));
 const box=el('div','ph-body ph-msgs'),error=el('p','ph-error ph-senderror'),form=el('form','ph-compose'),input=el('textarea'),ok=el('button','ph-send','➤');
 input.rows=1;input.maxLength=2000;input.placeholder='Mensagem';ok.title='Enviar';ok.setAttribute('aria-label','Enviar');
 let image='';
@@ -272,11 +295,12 @@ drawn='list';listScreen()}
 function updateScreens(){if(!host)return;
 if(!store.error){
 if(drawn==='chat'){const chat=openedChat();if(chat){host.querySelector('.ph-title').textContent=chatTitle(chat);markRead();return}}
+if(drawn==='list'&&refill&&host.querySelector('.ph-search')===document.activeElement){refill();return}
 if((drawn==='first'&&!store.phones?.[ui.me.uid]?.name)||drawn==='name'||drawn==='new'||drawn==='npc'||drawn==='clock')return}
 draw()}
 
 function mountScreens(element,data,onClose){host=element;store=data;close=onClose;drawn='';draw()}
 function unmountScreens(){leaveChat();host=null}
-function resetScreens(){unmountScreens();view={name:'list',chat:null};persp='me';editing=null}
+function resetScreens(){unmountScreens();filterText='';refill=null;view={name:'list',chat:null};persp='me';editing=null}
 
 export {mountScreens,updateScreens,unmountScreens,resetScreens};

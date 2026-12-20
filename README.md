@@ -14,6 +14,7 @@ Fiz este projeto como um desafio pessoal: construir do zero uma wiki completa, c
 - Botão "← Voltar" para a página anterior.
 - Cada um pode colocar uma foto no próprio celular (✎). Ela é arquivada no git junto com as mensagens.
 - Relógio da campanha (🕒 na lista de conversas, só o mestre): define a data e a hora do jogo, e as mensagens de todos seguem a partir dela. O tempo do jogo passa 10 vezes mais devagar que o real.
+- Lista de conversas com busca, contatos fixados no topo (📌 dentro da conversa, guardado no aparelho) e NPCs organizados em grupos pelo mestre.
 - O mestre pode apagar uma conversa do celular por inteiro (🗑 no topo dela), inclusive o que já foi arquivado.
 - O mestre pode mover uma página para dentro de outra (Propriedades da página) e revelar uma página restrita aos jogadores com um clique. Ela aparece para eles na hora.
 - Edição direto na página: `/` numa linha vazia (ou o botão **+**) insere um bloco, a alça **⠿** arrasta, transforma, duplica ou exclui, e selecionar um texto abre a barra de formatação.
@@ -65,7 +66,7 @@ Fiz este projeto como um desafio pessoal: construir do zero uma wiki completa, c
 2. Em Settings > Pages, escolha **Deploy from a branch** > `main` / root. O endereço do site aparece ali.
 
 ### 3. Envio de imagens
-Em **Conta > Imagens**, informe `usuario/repositorio` e um token do GitHub com acesso só a este repositório (permissão Contents: leitura e escrita). O token fica guardado só no seu aparelho. O site reduz fotos com mais de 2000 px ou 2 MB (exceto GIF), e a imagem aparece depois que o GitHub Pages republica, em cerca de 1 minuto.
+Em **Conta > Imagens** (o campo de pasta define onde as novas imagens são salvas; no seletor de imagens há botões de pasta e **+ Pasta**), informe `usuario/repositorio` e um token do GitHub com acesso só a este repositório (permissão Contents: leitura e escrita). O token fica guardado só no seu aparelho. O site reduz fotos com mais de 2000 px ou 2 MB (exceto GIF), e a imagem aparece depois que o GitHub Pages republica, em cerca de 1 minuto.
 
 ## Cuidados
 
