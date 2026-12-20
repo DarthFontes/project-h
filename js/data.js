@@ -18,7 +18,7 @@ async function register(){const n=V('ln').trim().toLowerCase().replace(/[^a-z0-9
 ui.rg=true;let u=null;try{u=(await createUserWithEmailAndPassword(auth,mail(n),p)).user;await setDoc(doc(db,'accounts',u.uid),{username:n,role:'player'});await loadMe(u);await load();ui.rm=false;location.hash='conta';render()}
 catch(e){if(u){try{await u.delete()}catch(x){await signOut(auth)}}say(e&&e.code==='auth/email-already-in-use'?'Esse nome já está em uso':'Não foi possível criar a conta. Tente outro nome.')}finally{ui.rg=false}}
 const b64=b=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)});
-const folderName=v=>String(v||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9_-]+/g,'-').replace(/^-+|-+$/g,'').slice(0,30);
+const folderName=v=>String(v||'').trim().normalize('NFC').replace(/[^\p{L}\p{N}_ -]+/gu,'-').replace(/\s+/g,' ').replace(/^[-\s]+|[-\s]+$/g,'').slice(0,30);
 async function up(file,folder){const g=JSON.parse(localStorage.getItem('gh')||'{}');if(!g.repo||!g.token)throw 0;
 const dir=folderName(folder===undefined?g.folder:folder);
 const EX={'image/png':'png','image/jpeg':'jpg','image/webp':'webp','image/gif':'gif'},ext=EX[file.type];if(!ext)throw 1;

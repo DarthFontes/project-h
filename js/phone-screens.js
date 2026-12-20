@@ -7,7 +7,7 @@ import {soundOn,toggleSound} from './notify.js';
 import {shrink,imageSrc} from './phone-image.js';
 import {up} from './data.js';
 
-const PHOTO=/^(imgs\/(?:[\w-]+\/)?[\w.-]+|https:\/\/[^\s"'<>()]+)$/;
+const PHOTO=/^(imgs\/(?:(?!\.)[\p{L}\p{N}_ -]+\/)?[\p{L}\p{N}_ .-]+|https:\/\/[^\s"'<>()]+)$/u;
 let filterText='',refill=null,host=null,store=null,close=null,view={name:'list',chat:null},drawn='',live=[],older=[],months=null,historyError=false,loading=false,stopMsgs=null,session=0,marked='',persp='me',editing=null;
 
 function el(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e}

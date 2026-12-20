@@ -12,7 +12,7 @@ const r=await fetch('https://api.github.com/repos/'+g.repo+'/contents/imgs'+(fol
 if(r.status===404)return {dirs:[],files:[]};
 if(!r.ok)throw new Error('O GitHub não respondeu (erro '+r.status+'). Confira o token em Conta > Imagens.');
 const all=await r.json(),pre='imgs/'+(folder?folder+'/':'');
-return {dirs:folder?[]:all.filter(f=>f.type==='dir'&&/^[\w-]+$/.test(f.name)).map(f=>f.name).sort(),
+return {dirs:folder?[]:all.filter(f=>f.type==='dir'&&/^(?!\.)[\p{L}\p{N}_ -]+$/u.test(f.name)).map(f=>f.name).sort(),
 files:all.filter(f=>f.type==='file'&&/\.(png|jpe?g|webp|gif)$/i.test(f.name)&&okimg(pre+f.name)).sort((a,b)=>b.name.localeCompare(a.name))}}
 
 function setter(key){const D=ui.D,[kind,i,l,c]=key.split(':');

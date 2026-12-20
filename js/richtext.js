@@ -8,7 +8,7 @@ b.split('\n').forEach(function(ln){
 if(m=ln.match(/^\+ (.+)/)){cl();o+='<details><summary>'+inl(m[1])+'</summary><div>';d++}
 else if(ln.trim()==='+/'){cl();if(d){o+='</div></details>';d--}}
 else if(m=ln.match(/^(#{1,2}) (.+)/)){cl();var n=m[1].length+1;o+='<h'+n+'>'+inl(m[2])+'</h'+n+'>'}
-else if(m=ln.match(/^!\[\]\((imgs\/(?:[\w-]+\/)?[\w.-]+|https:\/\/[^\s"<>)]+)\)$/)){cl();o+='<img class="zoom" src="'+m[1]+'" alt="" style="max-width:100%;border:3px solid var(--ink)">'}
+else if(m=ln.match(/^!\[\]\((imgs\/(?:(?!\.)[\p{L}\p{N}_ -]+\/)?[\p{L}\p{N}_ .-]+|https:\/\/[^\s"<>)]+)\)$/u)){cl();o+='<img class="zoom" src="'+m[1]+'" alt="" style="max-width:100%;border:3px solid var(--ink)">'}
 else if(m=ln.match(/^- (.+)/)){if(!ul){o+='<ul>';ul=true}o+='<li>'+inl(m[1])+'</li>'}
 else{cl();if(ln.trim())o+='<p>'+inl(ln)+'</p>'}});
 cl();while(d--)o+='</div></details>';return o}
